@@ -1,0 +1,1534 @@
+```html
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Құқық негіздері және сыбайлас жемқорлыққа қарсы мәдениет — Тест платформасы</title>
+    <!-- Tailwind CSS жүктеу -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter қаріпін жүктеу -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Арнайы скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Жоғарғы тақырып панелі (Header) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-indigo-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Емтихан Тест Орталығы</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Құқық негіздері және сыбайлас жемқорлыққа қарсы мәдениет</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div id="header-stats" class="hidden md:flex items-center space-x-4 text-sm text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-lg">
+                    <span>Барлық сұрақ: <strong id="total-q-count" class="text-indigo-600">0</strong></span>
+                    <span class="text-slate-300">|</span>
+                    <span>Бөлімдер: <strong id="total-sec-count" class="text-indigo-600">0</strong></span>
+                </div>
+                <button onclick="resetAllProgress()" id="reset-progress-btn" class="text-xs sm:text-sm text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors" title="Барлық сақталған нәтижелерді өшіру">
+                    Прогресті тазарту
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Негізгі контент аймағы -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1. БАСТЫ БЕТ (Бөлімдер тізімі) -->
+        <section id="home-view" class="fade-in">
+            <!-- Режим таңдау және ақпараттық блок -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 mb-3">
+                            Емтиханға дайындық базасы
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Бөлімді және тест режимін таңдаңыз</h2>
+                        <p class="text-slate-600 text-sm sm:text-base max-w-2xl">
+                            Құжаттағы барлық сұрақтар 50 сұрақтан тұратын бөлімдерге топтастырылған. Әр тапсырған сайын жауап нұсқалары кездейсоқ тәртіппен араластырылады.
+                        </p>
+                    </div>
+
+                    <!-- Режим ауыстырғыш -->
+                    <div class="bg-slate-100 p-1.5 rounded-xl flex flex-col sm:flex-row gap-1.5 shrink-0 self-start lg:self-center">
+                        <button id="mode-study-btn" onclick="setMode('study')" class="px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-indigo-700 shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            Оқу режимі
+                        </button>
+                        <button id="mode-exam-btn" onclick="setMode('exam')" class="px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            Емтихан режимі
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Таңдалған режим түсіндірмесі -->
+                <div id="mode-description" class="mt-5 pt-4 border-t border-slate-100 text-xs sm:text-sm text-slate-600 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span><strong>Оқу режимі:</strong> Жауап нұсқасын белгілеген сәтте бірден дұрыс (жасыл) немесе қате (қызыл) екені көрсетіледі.</span>
+                </div>
+            </div>
+
+            <!-- Арнайы емтихан карточкасы -->
+            <div class="mb-6">
+                <div onclick="startRandomExam()" class="group bg-gradient-to-r from-indigo-600 to-blue-600 rounded-2xl p-6 text-white shadow-lg shadow-indigo-200 cursor-pointer hover:from-indigo-700 hover:to-blue-700 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="text-lg sm:text-xl font-bold">Барлық сұрақтардан кездейсоқ 50 сұрақ</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400 text-slate-900">Сынақ емтихан</span>
+                            </div>
+                            <p class="text-indigo-100 text-sm mt-1">Толық база ішінен кездейсоқ іріктелген 50 сұрақ бойынша біліміңізді тексеріңіз</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 self-end sm:self-center">
+                        <div class="text-right">
+                            <div class="text-xs text-indigo-200">Ең жоғары нәтиже</div>
+                            <div id="random-exam-best" class="text-lg font-bold">—</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-white/15 group-hover:bg-white/25 flex items-center justify-center transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Бөлімдер торы (Grid) -->
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <span>Тақырыптық бөлімдер</span>
+                <span id="sections-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700"></span>
+            </h3>
+            <div id="sections-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Бөлім карточкалары JS арқылы салынады -->
+            </div>
+        </section>
+
+        <!-- 2. ТЕСТ ӨТУ БЕТІ -->
+        <section id="quiz-view" class="hidden fade-in">
+            <!-- Жоғарғы басқару панелі -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <button onclick="confirmExitQuiz()" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 px-3 py-2 rounded-xl hover:bg-slate-100 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Бөлімдерге оралу
+                    </button>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <span id="quiz-mode-badge" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700">
+                            Оқу режимі
+                        </span>
+                        <div class="flex items-center gap-1.5 bg-slate-100 px-3.5 py-1.5 rounded-xl text-sm font-mono font-semibold text-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="quiz-timer">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-600 mb-2">
+                    <span id="quiz-section-title" class="font-bold text-slate-800">1-бөлім</span>
+                    <span>Жауап берілді: <strong id="answered-counter" class="text-indigo-600">0</strong> / <strong id="total-quiz-counter">50</strong></span>
+                </div>
+
+                <!-- Прогресс-бар -->
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Сол жақ: Сұрақ және жауап нұсқалары -->
+                <div class="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">
+                            Сұрақ <span id="current-q-num">1</span> / <span id="total-q-num">50</span>
+                        </span>
+                        <span id="q-original-id" class="text-xs text-slate-400">Базадағы №1</span>
+                    </div>
+
+                    <!-- Сұрақ мәтіні -->
+                    <h3 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+                        Сұрақ жүктелуде...
+                    </h3>
+
+                    <!-- Жауап нұсқалары (A, B, C, D, E) -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Нұсқалар JS арқылы қосылады -->
+                    </div>
+
+                    <!-- Төменгі навигация батырмалары -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button id="prev-q-btn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Алдыңғы
+                        </button>
+
+                        <button id="finish-quiz-btn" onclick="finishQuiz()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                            Тестті аяқтау
+                        </button>
+
+                        <button id="next-q-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors flex items-center gap-2">
+                            Келесі
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Оң жақ: Сұрақтар навигациясы (1-50 шаршылар) -->
+                <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-bold text-slate-800 text-sm">Сұрақтар навигациясы</h4>
+                        <span class="text-xs text-slate-500">Жылдам өту</span>
+                    </div>
+
+                    <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-80 overflow-y-auto p-1">
+                        <!-- Навигация шаршылары JS арқылы қосылады -->
+                    </div>
+
+                    <!-- Түстердің белгіленуі -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block"></span>
+                            <span>Ағымдағы</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                            <span>Жауапсыз</span>
+                        </div>
+                        <div id="legend-study-correct" class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span>
+                            <span>Дұрыс</span>
+                        </div>
+                        <div id="legend-study-wrong" class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span>
+                            <span>Қате</span>
+                        </div>
+                        <div id="legend-exam-answered" class="hidden flex items-center gap-2 col-span-2">
+                            <span class="w-3.5 h-3.5 rounded bg-blue-100 border border-blue-400 inline-block"></span>
+                            <span>Жауап белгіленген</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. НӘТИЖЕЛЕР БЕТІ -->
+        <section id="result-view" class="hidden fade-in">
+            <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <div id="result-icon-wrapper" class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center bg-indigo-100 text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Тест аяқталды!</h2>
+                    <p id="result-subtitle" class="text-slate-500 mt-1">1-бөлім бойынша сіздің нәтижеңіз</p>
+                </div>
+
+                <!-- Статистика карточкалары -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+                        <div class="text-xs text-slate-500 font-medium mb-1">Жалпы ұпай</div>
+                        <div id="res-score" class="text-2xl font-extrabold text-slate-900">0 / 50</div>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 text-center">
+                        <div class="text-xs text-indigo-600 font-medium mb-1">Пайыздық көрсеткіш</div>
+                        <div id="res-percent" class="text-2xl font-extrabold text-indigo-700">0%</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 text-center">
+                        <div class="text-xs text-emerald-600 font-medium mb-1">Дұрыс / Қате</div>
+                        <div class="text-2xl font-extrabold">
+                            <span id="res-correct" class="text-emerald-700">0</span>
+                            <span class="text-slate-400 text-lg">/</span>
+                            <span id="res-wrong" class="text-rose-600">0</span>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 text-center">
+                        <div class="text-xs text-amber-700 font-medium mb-1">Жұмсалған уақыт</div>
+                        <div id="res-time" class="text-2xl font-extrabold text-amber-800">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Әрекет батырмалары -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pb-8 border-b border-slate-200">
+                    <button onclick="goHome()" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+                        Бөлімдерге оралу
+                    </button>
+                    <button onclick="retryCurrentSection()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors">
+                        Қайта тапсыру
+                    </button>
+                    <button id="retake-mistakes-btn" onclick="startMistakesRetry()" class="hidden px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Қате сұрақтарды қайта тапсыру (<span id="mistakes-count-badge">0</span>)
+                    </button>
+                    <button id="toggle-mistakes-list-btn" onclick="toggleMistakesReview()" class="px-5 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-sm transition-colors">
+                        Қатемен жұмыс (Тізім)
+                    </button>
+                </div>
+
+                <!-- Қатемен жұмыс тізімі -->
+                <div id="mistakes-review-container" class="hidden mt-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">Қате жауап берілген және жауапсыз қалған сұрақтар</h3>
+                        <span id="review-summary-text" class="text-xs font-semibold text-slate-500"></span>
+                    </div>
+                    <div id="mistakes-list" class="space-y-4">
+                        <!-- Қате сұрақтар тізімі JS арқылы шығарылады -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Модальді терезе (alert/confirm орнына) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Хабарлама</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6">Мәтін</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                    Болдырмау
+                </button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
+                    Растау
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Деректер базасы (Құжаттағы барлық сұрақтар еш қысқартусыз) -->
+    <script id="raw-questions-data" type="text/plain">
+<question> заңды түрде рәсімделген, адамды дараландыратын және оның құқықтары мен міндеттерінің пайда болуы, болуы және тоқтатылуымен байланысты мән-жайлар<variant>азаматтық хал актілері<variant>жеке куәлік<variant>құқық белгілейтін құжат<variant>заңды факт<variant>паспорт
+<question> ата-анасы тиісті заңды құжаттарды рәсімдеу арқылы оны одан әрі тәрбиелеуден, оқытудан және материалдық қамтамасыз етуден бас тартқан бала<variant>бас тартылған бала<variant>ата-анасының қамқорлығынсыз қалған бала<variant>жетім бала<variant>балалар үйінің тәрбиеленушісі<variant>дұрыс жауап жоқ
+<question> ата-анасының екеуі де немесе жалғыз ата-анасы қайтыс болған бала<variant>жетім бала<variant>бас тартылған бала<variant>ата-анасының қамқорлығынсыз қалған бала<variant>балалар үйінің тәрбиеленушісі<variant>дұрыс жауап жоқ
+<question> бір тұлғаның оны алуға құқығы бар басқа тұлғаға беруге міндетті ақшалай немесе материалдық қамсыздандыруы<variant>алименттер<variant>өтемақы<variant>жәрдемақы<variant>материалдық көмек<variant>қаржылық көмек
+<question> Қазақстан Республикасының «Неке (ерлі-зайыптылық) және отбасы туралы» кодексіне сәйкес он сегіз жасқа (кәмелетке) толмаған тұлға<variant>бала (балалар)<variant>балалық шақ<variant>мұрагер<variant>кәмелетке толмаған<variant>сәби
+<question> кәмелетке толмаған тұлғалардың құқықтық жағдайы<variant>балалық шақ<variant>бала<variant>жастық шақ<variant>сәби<variant>жеткіншектік шақ
+<question> сот шешімі негізінде баланы (балаларды) отбасына тәрбиелеуге берудің құқықтық нысаны, оның нәтижесінде шығу тегі бойынша туыстардың құқықтары мен міндеттеріне теңестірілетін жеке мүліктік емес және мүліктік құқықтар мен міндеттер туындайды<variant>асырап алу<variant>қамқоршылық<variant>қорғаншылық<variant>патронат<variant>қонақтық отбасы
+<question> тәрбиелеуге төрттен кем емес және оннан көп емес жетім балаларды, ата-анасының қамқорлығынсыз қалған балаларды қабылдаған отбасына орналастыру нысаны<variant>қабылдаушы отбасы<variant>қонақтық отбасы<variant>асырап алу<variant>қамқоршылық<variant>патронат
+<question> білім беру үдерісіне байланысты емес кезеңдерде (каникул, демалыс және мереке күндері) жетім балаларды, ата-анасының қамқорлығынсыз қалған балаларды уақытша тәрбиелеуге қабылдайтын отбасы<variant>қонақтық отбасы<variant>асырап алу<variant>қамқоршылық<variant>қабылдаушы отбасы<variant>патронат
+<question> Қазақстан Республикасының заңнамасына сәйкес баланың күтімін, білім алуын, тәрбиесін, құқықтары мен мүдделерін қорғауды жүзеге асыратын ата-аналар (ата-ана), асырап алушылар, қорғаншы немесе қамқоршы, қабылдаушы ата-аналар, патронат тәрбиешілер және оларды алмастыратын өзге де тұлғалар<variant>баланың заңды өкілдері<variant>жақын туыстар<variant>ата-аналар<variant>асырап алушылар<variant>патронат тәрбиеші
+<question> ата-аналар (ата-ана), балалар, асырап алушылар, асырап алынғандар, толық және толық емес ағайындылар мен апа-қарындастар, ата, әже, немерелер<variant>жақын туыстар<variant>баланың заңды өкілдері<variant>туыстар<variant>қайын жұрт<variant>туыстық
+<question> ерлі-зайыптылардың біреуінің екінші жұбайының жақын туыстарына қатынасы<variant>қайын жұрт<variant>туыстық<variant>байланыс<variant>санация<variant>туыстар
+<question> арғы ата мен арғы әжеге дейін ортақ ата-бабалары бар туыстық байланыстағы тұлғалар<variant>туыстар<variant>қайын жұрт<variant>туыстық<variant>байланыс<variant>санация
+<question> он төрттен он сегіз жасқа дейінгі балалардың, сондай-ақ құмар ойындарға, бәске, алкогольге немесе есірткі заттарына тәуелділік салдарынан сотпен әрекет қабілеттілігі шектелген кәмелетке толған тұлғалардың құқықтары мен мүдделерін қорғаудың құқықтық нысаны<variant>қорғаншылық<variant>қамқоршылық<variant>патронат<variant>заңды өкілдік<variant>ата-аналық
+<question> он төрт жасқа толмаған балалардың және сот әрекетке қабілетсіз деп таныған тұлғалардың құқықтары мен мүдделерін қорғаудың құқықтық нысаны<variant>қамқоршылық<variant>қорғаншылық<variant>патронат<variant>заңды өкілдік<variant>ата-аналық
+<question> жетім балаларды, ата-анасының қамқорлығынсыз қалған балаларды қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын орган мен баланы тәрбиелеуге алуға ниет білдірген тұлға арасында жасалатын шарт негізінде отбасыларға патронаттық тәрбиеге беру нысаны<variant>патронат<variant>қамқоршылық<variant>қорғаншылық<variant>асырап алу<variant>патронаттық отбасы
+<question> неке шартымен белгіленген ерлі-зайыптылардың мүлік режимі<variant>шарттық мүлік режимі<variant>заңды мүлік режимі<variant>контракттық мүлік режимі<variant>некелік мүлік режимі<variant>неке-контракттық мүлік режимі
+<question> неке шартымен емес, заңнамамен белгіленген ерлі-зайыптылардың мүлік режимі<variant>заңды мүлік режимі<variant>шарттық мүлік режимі<variant>контракттық мүлік режимі<variant>некелік мүлік режимі<variant>неке-контракттық мүлік режимі
+<question> көмекші репродуктивтік әдістер мен технологияларды қолданғаннан кейін ұрықты көтеріп, суррогат ана болу шартына сәйкес тапсырыс берушілер үшін бала (балаларды) туатын әйел<variant>суррогат ана<variant>суррогат ана болу<variant>суррогат ана болу шарты<variant>репродуктивтік ана болу<variant>дұрыс жауап жоқ
+<question> суррогат ана мен ерлі-зайыптылар арасындағы шарт негізінде, сыйақы төлеумен баланы (балаларды) көтеріп, туу, оның ішінде мерзімінен бұрын босану жағдайларын қоса алғанда<variant>суррогат ана болу<variant>суррогат ана<variant>суррогат ана болу шарты<variant>репродуктивтік ана болу<variant>дұрыс жауап жоқ
+<question> көмекші репродуктивтік әдістер мен технологияларды қолдану арқылы баланы көтеріп, тууға келісім берген әйел мен бала сүюді қалайтын некедегі тұлғалар арасындағы нотариалды куәландырылған жазбаша келісім<variant>суррогат ана болу шарты<variant>суррогат ана болу<variant>неке шарты<variant>неке келісімшарты<variant>дұрыс жауап жоқ
+<question> адамның толыққанды ұрпақ өрбіту қабілетін көрсететін денсаулық жағдайы<variant>репродуктивтік денсаулық<variant>психикалық денсаулық<variant>физикалық денсаулық<variant>медициналық-генетикалық денсаулық<variant>дұрыс жауап жоқ
+<question> азаматтардың репродуктивтік қызметін түзетуге бағытталған диагностика, емдеу және оңалту бойынша медициналық іс-шаралар кешені<variant>көмекші репродуктивтік әдістер мен технологиялар<variant>суррогат ана болу<variant>некеге тұратын тұлғаларды медициналық тексеру<variant>медициналық және медициналық-генетикалық мәселелер бойынша кеңес беру және тексеру<variant>дұрыс жауап жоқ
+<question> неке (ерлі-зайыптылық), туыстық, қайын жұрттық, асырап алу немесе балаларды тәрбиелеуге қабылдаудың өзге де нысандарынан туындайтын мүліктік және жеке мүліктік емес құқықтар мен міндеттермен байланысқан және отбасылық қатынастарды нығайту мен дамытуға бағытталған тұлғалар тобы<variant>отбасы<variant>ерлі-зайыптылар<variant>туыстар<variant>жақын туыстар<variant>қайын жұрт
+<question> неке (ерлі-зайыптылық) жағдайы немесе болмауы, некені бұзу, жесірлік, балалардың немесе басқа отбасы мүшелерінің болуы не болмауы<variant>отбасылық жағдай<variant>қайын жұрт<variant>әлеуметтік мәртебе<variant>некелік жағдай<variant>туыстық жағдай
+<question> Қазақстан Республикасының «Неке (ерлі-зайыптылық) және отбасы туралы» кодексімен белгіленген, тұлға некеге тұруға құқылы болатын жас<variant>некелік жас<variant>кәмелетке толу жасы<variant>толық әрекет қабілеттілігі жасы<variant>отбасылық жас<variant>дұрыс жауап жоқ
+<question> Қазақстан Республикасының заңнамасында белгіленген тәртіппен, тараптардың ерікті және толық келісімі негізінде жасалған, отбасы құру мақсатындағы ер мен әйел арасындағы тең құқықты одақ, ол ерлі-зайыптылар арасында мүліктік және жеке мүліктік емес құқықтар мен міндеттерді туындатады<variant>неке<variant>отбасы<variant>туыстық<variant>тұрмыс құру<variant>отбасы құру
+<question> ерлі-зайыптылардың немесе олардың біреуінің отбасы құру ниетінсіз, Қазақстан Республикасының заңнамасында белгіленген тәртіппен жасалған неке<variant>жалған неке<variant>жарамсыз неке<variant>есеппен жасалған неке<variant>«азаматтық» неке<variant>діни рәсімдер бойынша жасалған неке
+<question> Қазақстан Республикасының неке-отбасы заңнамасы қандай қағидаттарға негізделеді (дұрыс емес жауапты көрсетіңіз):<variant>біреудің отбасы істеріне өз бетінше араласуы<variant>кәмелетке толмағандардың, қарттар мен еңбекке қабілетсіз отбасы мүшелерінің құқықтары мен мүдделерін басым қорғау<variant>ер мен әйелдің некелік одағының еріктілігі және ерлі-зайыптылардың тең құқықтылығы<variant>отбасының барлық мүшелерінің салауатты өмір салтын қолдау
+<variant> барлық жауаптар дұрыс
+<question> Қазақстан Республикасының неке-отбасы заңнамасы қандай қағидаттарға негізделеді (дұрыс емес жауапты көрсетіңіз):<variant>отбасында ер адамның басым жағдайы<variant>отбасылық мәселелерді өзара келісім арқылы шешу<variant>балаларды отбасында тәрбиелеудің басымдығы, олардың дамуы мен әл-ауқатына қамқорлық жасау<variant>отбасы мүшелерінің өз құқықтарын кедергісіз жүзеге асыруын қамтамасыз ету және оларды сот арқылы қорғау мүмкіндігі<variant>біреудің отбасы істеріне өз бетінше араласуына жол бермеу
+<question> неке (ерлі-зайыптылық) танылады<variant>тек мемлекеттік органдарда жасалған<variant>діни рәсімдер мен салттар бойынша жасалған<variant>ер мен әйелдің іс жүзіндегі бірге тұруы<variant>мемлекеттік органдарда немесе діни рәсімдер бойынша жасалған<variant>мемлекеттік органдарда жасалған, сондай-ақ ер мен әйелдің іс жүзіндегі бірге тұруы
+<question> ер мен әйелдің іс жүзіндегі бірге тұруы неке болып таныла ма<variant>жоқ<variant>діни рәсімдер мен салттар жасалған жағдайда танылады<variant>ортақ баласы болған жағдайда танылады<variant>ұзақ уақыт бірге тұрған жағдайда танылады<variant>ортақ мүлкі болған жағдайда танылады
+<question> діни рәсімдер мен салттар бойынша жасалған неке тіркеуші органдарда тіркелген некеге теңестіріле ме<variant>жоқ<variant>иә<variant>ортақ баласы болған жағдайда танылады<variant>ұзақ уақыт бірге тұрған жағдайда танылады<variant>ортақ мүлкі болған жағдайда танылады
+<question> неке (ерлі-зайыптылық) қию үшін қандай шарттар қажет<variant>некеге тұратын адамдардың ерікті және толық келісімі және олардың некелік жасқа жетуі<variant>некеге тұратын адамдардың ерікті және толық келісімі<variant>некеге тұратын адамдардың некелік жасқа жетуі<variant>некеге тұратын адамдардың ерікті және толық келісімі және еріктілік<variant>некеге тұратын адамдардың ерікті және толық келісімі және ата-аналардың келісімі
+<question> некелік (ерлі-зайыптылық) жас белгіленеді<variant>ерлер мен әйелдер үшін он сегіз жас<variant>ерлер үшін он сегіз жас және әйелдер үшін он алты жас<variant>ерлер мен әйелдер үшін он алты жас<variant>ерлер үшін он сегіз жас және әйелдер үшін он жеті жас<variant>ерлер мен әйелдер үшін некелік жас белгіленбеген
+<question> некені мемлекеттік тіркеу орны бойынша тіркеуші органдар некелік жасты төмендетеді<variant>дәлелді себептер болған жағдайда екі жылдан аспайтын мерзімге<variant>екі жылдан аспайтын мерзімге<variant>бір жылдан аспайтын мерзімге<variant>дәлелді себептер болған жағдайда бір жылдан аспайтын мерзімге<variant>әйел үшін дәлелді себептер болған жағдайда екі жылдан аспайтын мерзімге
+<question> некелік жасты төмендетуге негіз болатын дәлелді себеп<variant>жүктілік және ортақ баланың дүниеге келуі<variant>жүктілік<variant>ортақ баланың дүниеге келуі<variant>жүктілік және баланың дүниеге келуі<variant>некеге тұруға ниет
+<question> некелік жасты төмендету туралы өтінішті кім береді<variant>некеге тұруға ниет білдірген тұлғалар және олардың ата-аналары немесе қамқоршылары<variant>некеге тұруға ниет білдірген тұлғалар<variant>некеге тұруға ниет білдірген тұлғалардың ата-аналары немесе қамқоршылары<variant>жергілікті атқарушы орган<variant>некені мемлекеттік тіркеу орны бойынша тіркеуші орган
+<question> некелік жасқа толмаған тұлға үшін некелік жасты төмендетуге жол беріледі<variant>тек некеге тұратын тұлғаның және оның ата-аналарының немесе қамқоршыларының келісімімен<variant>тек некеге тұратын тұлғаның келісімімен<variant>тек оның ата-анасының немесе қамқоршысының келісімімен<variant>дұрыс жауап жоқ<variant>ешқандай келісімсіз
+<question> неке (ерлі-зайыптылық) кімдер арасында жасалуға жол берілмейді (дұрыс емес жауапты көрсетіңіз):<variant>кемінде біреуі бұрын некеде болып, ажырасқан тұлғалар арасында<variant>бір жынысты тұлғалар арасында<variant>кемінде біреуі сот шешімімен психикалық ауруы немесе ақыл-есінің кемдігі салдарынан әрекетке қабілетсіз деп танылған тұлғалар арасында<variant>кемінде біреуі басқа тіркелген некеде тұрған тұлғалар арасында<variant>асырап алушылар мен асырап алынғандар, асырап алушылардың балалары мен асырап алынған балалар арасында
+<question> неке (ерлі-зайыптылық) кімдер арасында жасалуға жол берілмейді (дұрыс емес жауапты көрсетіңіз):<variant>кемінде біреуі үш жылдан кем емес мерзімге бас бостандығынан айырылған тұлғалар арасында<variant>кемінде біреуі сот шешімімен психикалық ауруы немесе ақыл-есінің кемдігі салдарынан әрекетке қабілетсіз деп танылған тұлғалар арасында<variant>бір жынысты тұлғалар арасында<variant>кемінде біреуі басқа тіркелген некеде тұрған тұлғалар арасында<variant>жақын туыстар арасында
+<question> Қазақстан Республикасының отбасылық құқығының тікелей салалық қайнар көзі<variant>Қазақстан Республикасының «Неке (ерлі-зайыптылық) және отбасы туралы» кодексі<variant>Қазақстан Республикасының «Неке және отбасы туралы» кодексі<variant>Қазақстан Республикасының «Неке (ерлі-зайыптылық) және отбасы туралы» заңы<variant>Қазақстан Республикасының «Неке және отбасы туралы» заңы<variant>Қазақстан Республикасының Отбасы кодексі
+<question> неке (ерлі-зайыптылық) сенімхат арқылы қиюға жол беріле ме<variant>жоқ, тек некеге тұратын тұлғалардың жеке қатысуымен<variant>тек ерекше жағдайларда (ауыр ауру, қозғалу қиындығына байланысты мүгедектік, қамауда немесе бас бостандығынан айыру орындарында болу) мүмкін<variant>тек ерекше мән-жайлар болған жағдайда (жүктілік, баланың дүниеге келуі, тараптардың бірінің өміріне тікелей қауіп және басқа да жағдайлар) мүмкін<variant>тиісті рұқсат болған жағдайда мүмкін<variant>жол беріледі
+<question> некеге тұруға ниет білдірген тұлғаларды медициналық, медициналық-генетикалық мәселелер және репродуктивтік денсаулықты қорғау бойынша кеңес беру мен тексеру қандай шарттарда жүргізіледі<variant>ерікті түрде, некеге тұруға ниет білдірген тұлғалардың өзара келісімімен<variant>міндетті түрде<variant>мәжбүрлі түрде<variant>некеге тұратын тұлғалардың біреуінің бастамасы бойынша, екінші тұлға да міндетті түрде тексеруден өтеді<variant>ерікті түрде
+<question> тіркеуші органға өтініш берілгеннен кейін неке (ерлі-зайыптылық) қанша уақыт өткен соң қиылады<variant>өтініш берілген күннен бастап он бес күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап отыз күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап жиырма күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап он күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап алпыс күнтізбелік күн өткен соң
+<question> ерекше жағдайлар болған кезде (жүктілік, баланың дүниеге келуі, тараптардың бірінің өміріне тікелей қауіп және басқа да жағдайлар) некені мемлекеттік тіркеу некеге тұратындардың қалауы бойынша қашан жүргізіледі<variant>өтініш берілген күні<variant>өтініш берілген күннен бастап он бес күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап отыз күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап жиырма күнтізбелік күн өткен соң<variant>өтініш берілген күннен бастап он күнтізбелік күн өткен соң
+<question> неке (ерлі-зайыптылық) қай жерде қиылады<variant>тіркеуші органдарда немесе арнайы арналған мемлекеттік неке сарайларында<variant>ХҚКО-да<variant>діни мекемеде<variant>тіркеуші органдарда<variant>арнайы арналған мемлекеттік неке сарайларында
+<question> некені тіркеу үйде, медициналық немесе өзге де ұйымдарда жүргізілетін ерекше жағдайларға қайсысы жатпайды<variant>ұзақ мерзімді іссапарда болу<variant>ауыр ауру<variant>қозғалу қиындығына байланысты мүгедектік<variant>қамауда болу<variant>бас бостандығынан айыру орындарында болу
+<question> ерлі-зайыптылар арасындағы құқықтық қатынастардың олардың еркінен тыс мән-жайлар (қайтыс болу, қайтыс болды деп жариялау немесе хабар-ошарсыз кетті деп тану) нәтижесінде не олардың өз еркімен некені бұзу арқылы тоқтатылуы<variant>некенің тоқтатылуы<variant>некені бұзу<variant>некені жарамсыз деп тану<variant>ажырасу<variant>некені жалған деп тану
+<question> неке (ерлі-зайыптылық) қай органдарда бұзылады<variant>тіркеуші органда және сотта<variant>арнайы арналған мемлекеттік неке сарайларында<variant>діни мекемеде<variant>тіркеуші органда<variant>сотта
+<question> әйелдің келісімінсіз неке (ерлі-зайыптылық) қашан бұзылмайды<variant>оның жүктілік кезеңінде және баланың бір жасқа толғанға дейін<variant>оның жүктілік кезеңінде<variant>баланың бір жасқа толғанға дейін<variant>ортақ бала үш жасқа толғанға дейін<variant>оның жүктілік кезеңінде және баланың үш жасқа толғанға дейін
+<question> жалпы тәртіп бойынша неке (ерлі-зайыптылық) сот тәртібімен қашан бұзылады<variant>сотқа некені бұзу туралы өтініш берілген күннен бастап бір ай өткен соң<variant>сотқа некені бұзу туралы өтініш берілген күннен бастап үш ай өткен соң<variant>сотқа некені бұзу туралы өтініш берілген күннен бастап алты ай өткен соң<variant>сотқа некені бұзу туралы өтініш берілген күннен бастап екі ай өткен соң<variant>сотқа некені бұзу туралы өтініш берілген күні
+<question> ерлі-зайыптылардың біреуінің некені (ерлі-зайыптылықты) бұзуға келісімі болмаған жағдайда сот татуластыру үшін мерзім белгілей алады<variant>алты айға дейін<variant>үш айға дейін<variant>бір айға дейін<variant>екі айға дейін<variant>бір жылға дейін
+<question> сот некені (ерлі-зайыптылықты) бұзу себептерін анықтамай-ақ қандай жағдайда бұза алады<variant>ортақ кәмелетке толмаған балалары бар ерлі-зайыптылардың некені бұзуға өзара келісімі болған жағдайда<variant>ерлі-зайыптылардың біреуінің некені бұзуға келісімі болмаған жағдайда<variant>ерлі-зайыптылардың бір-біріне мүліктік және өзге де талаптарының болуы<variant>ерлі-зайыптылардың біреуі қарсылық білдірмегенімен, әрекеттері немесе әрекетсіздігі арқылы некені бұзудан жалтарған жағдайда<variant>ерлі-зайыптылардың біреуінің әрекетке қабілетсіз деп танылуы
+<question> сот тәртібімен некені (ерлі-зайыптылықты) бұзған кезде неке қай кезден бастап тоқтатылады<variant>соттың некені бұзу туралы шешімі заңды күшіне енген күннен бастап<variant>соттың некені бұзу туралы шешімі шығарылған күннен бастап<variant>азаматтық хал актілерін тіркеу кітабында некені бұзуды мемлекеттік тіркеу күнінен бастап<variant>соттың некені бұзу туралы шешімі заңды күшіне енген күннен бастап үш күн ішінде<variant>соттың некені бұзу туралы шешімі заңды күшіне енген күннен бастап бір ай ішінде
+<question> сот некені бұзу туралы шешім заңды күшіне енген күннен бастап оның көшірмесін тіркеуші органға қандай мерзімде жіберуге міндетті<variant>шешім заңды күшіне енген күннен бастап үш күн ішінде<variant>шешім заңды күшіне енген күннен бастап он бес күн ішінде<variant>шешім заңды күшіне енген күннен бастап бір ай ішінде<variant>шешім заңды күшіне енген күні<variant>шешім шығарылған күні
+<question> ортақ кәмелетке толмаған балалары жоқ және бір-біріне мүліктік әрі өзге де талаптары болмаған жағдайда, ерлі-зайыптылардың өзара келісімімен неке (ерлі-зайыптылық) қай жерде бұзылады<variant>тіркеуші органда<variant>сотта<variant>тіркеуші органда және сотта<variant>арнайы арналған мемлекеттік неке сарайларында<variant>діни мекемеде
+<question> Қазақстан Республикасының азаматтары болып табылатын балаларды асырап алуға беру тәртібі кіммен бекітіледі<variant>Қазақстан Республикасының Үкіметімен<variant>қорғаншылық және қамқоршылық органдарымен<variant>сотпен<variant>Әділет министрлігімен<variant>балалар үйімен
+<question> асырап алушы мен асырап алынған баланың құқықтары мен міндеттері қашан туындайды<variant>баланы асырап алу туралы сот шешімі заңды күшіне енген күннен бастап<variant>баланы асырап алу туралы сот шешімі шығарылған күннен бастап<variant>жаңа туу туралы куәлік алынған күннен бастап<variant>асырап алу туралы талап арызбен сотқа жүгінген күннен бастап<variant>дұрыс жауап жоқ
+<question> асырап алушы мен асырап алынатын баланың арасындағы жас айырмашылығы қандай болуы тиіс<variant>кемінде 16 жас<variant>15 жастан аспауы тиіс<variant>кемінде 18 жас<variant>18 жастан аспауы тиіс<variant>30 жастан аспауы тиіс
+<question> баланы асырап алу үшін ата-анасының келісімі қажет етілмейді, егер олар:<variant>барлық жауап дұрыс<variant>белгісіз болса немесе сотпен қайтыс болды деп жарияланған, хабар-ошарсыз кеткен деп танылған болса<variant>сотпен әрекетке қабілетсіз деп танылған болса<variant>сотпен ата-аналық құқықтарынан айырылған болса<variant>баламен бірге тұрмай, алты айдан астам уақыт бойы оны тәрбиелеуден және асыраудан жалтарса (сот себептерін құрметсіз деп таныса)
+<question> баланы асырап алу үшін оның келісімі қандай жасқа толғанда қажет<variant>он жасқа толғанда<variant>жеті жасқа толғанда<variant>он төрт жасқа толғанда<variant>он екі жасқа толғанда<variant>он алты жасқа толғанда
+<question> асырап алу құпиясын қамтамасыз ету үшін асырап алушының өтініші бойынша асырап алынған баланың туған күні өзгертілуі мүмкін<variant>алты айдан аспайтын мерзімге<variant>бір айдан аспайтын мерзімге<variant>үш айдан аспайтын мерзімге<variant>бір жылдан аспайтын мерзімге<variant>екі айдан аспайтын мерзімге
+<question> асырап алынған баланың туған күнін өзгерту тек қандай жастағы балаға қатысты рұқсат етіледі<variant>үш жасқа дейін<variant>бес жасқа дейін<variant>он жасқа дейін<variant>жеті жасқа дейін<variant>бір жасқа дейін
+<question> баланы асырап алу құпиясы кіммен қорғалады<variant>заңмен<variant>сотпен<variant>прокуратурамен<variant>қорғаншылық және қамқоршылық органдарымен<variant>барлық жауап дұрыс
+<question> асырап алуды жарамсыз деп тану қалай жүргізіледі<variant>сот тәртібімен<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органмен<variant>нотариуста бас тарту туралы жазу арқылы<variant>прокуратурамен<variant>дұрыс жауап жоқ
+<question> асырап алуды жарамсыз деп тану туралы талапты кімдер қоюға құқылы<variant>барлық жауап дұрыс<variant>асырап алынған баланың ата-аналары, прокурор<variant>асырап алушының жұбайы, прокурор<variant>асырап алу арқылы құқықтары бұзылған тұлғалар<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын орган
+<question> баланы асырап алудың күшін жою қалай жүргізіледі<variant>сот тәртібімен<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органмен<variant>нотариуста бас тарту туралы жазу арқылы<variant>прокуратурамен<variant>дұрыс жауап жоқ
+<question> баланы асырап алу қашан тоқтатылады<variant>баланы асырап алуды жою туралы сот шешімі заңды күшіне енген күннен бастап<variant>баланы асырап алуды жою туралы сот шешімі шығарылған күннен бастап<variant>асырап алуды жою туралы талап арыз берілген күннен бастап<variant>асырап алуды жою туралы іс сотта қозғалған күннен бастап<variant>дұрыс жауап жоқ
+<question> баланы асырап алуды жоюды талап ету құқығы кімдерге тиесілі<variant>барлық жауап дұрыс<variant>оның ата-аналары, баланың мүддесі үшін прокурор<variant>баланың асырап алушылары, асырап алушының жұбайы, баланың мүддесі үшін прокурор<variant>он төрт жасқа толған асырап алынған бала<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын орган, сондай-ақ баланың мүддесі үшін прокурор
+<question> асырап алуды жою туралы талап қойылған кезде, егер асырап алынған бала қандай жасқа толған болса, оны жоюға жол берілмейді<variant>18 жас<variant>16 жас<variant>14 жас<variant>10 жас<variant>7 жас
+<question> қабылдаушы отбасы тәрбиелеуге жетім балаларды, ата-анасының қамқорлығынсыз қалған балаларды қандай мөлшерде қабылдай алады<variant>төрттен кем емес және оннан көп емес<variant>үштен кем емес және оннан көп емес<variant>екіден кем емес және оннан көп емес<variant>екіден кем емес және үштен көп емес<variant>оннан кем емес және он бестен көп емес
+<question> қонақтық отбасына баланы қабылдаған тұлға<variant>оның заңды өкілі болып табылмайды<variant>оның заңды өкілі болып табылады<variant>оның қамқоршысы болып табылады<variant>оның қорғаншысы болып табылады<variant>оның асырап алушысы болып табылады
+<question> баланы қонақтық отбасына қабылдайтын тұлғаға беру қандай шартпен жүзеге асырылады<variant>оның Республикалық деректер банкінде тіркелуі<variant>оның EGov жүйесінде тіркелуі<variant>ақша қаражатын енгізуі<variant>дұрыс жауап жоқ<variant>нотариус арқылы келісім алу
+<question> қабылдаушы ата-аналар тәрбиелеуге алынған жетім балаларға, ата-анасының қамқорлығынсыз қалған балаларға қатысты<variant>қамқоршылар мен қорғаншылар сияқты құқықтар мен міндеттерге ие<variant>олардың асырап алушылары болып табылады<variant>олардың патронат тәрбиешілері болып табылады<variant>ата-аналар сияқты құқықтар мен міндеттерге ие<variant>дұрыс жауап жоқ
+<question> баланы қонақтық отбасына берудің негізі не болып табылады<variant>баланы қонақтық отбасына беру туралы шарт<variant>баланы қонақтық отбасына беру туралы келісім<variant>баланы қонақтық отбасына беру туралы ереже<variant>баланы қонақтық отбасына беру қағидалары<variant>дұрыс жауап жоқ
+<question> патронаттың туындау негізі не болып табылады<variant>баланы патронаттық тәрбиеге беру туралы шарт<variant>баланы патронаттық тәрбиеге беру туралы келісім<variant>баланы патронаттық тәрбиеге беру туралы ереже<variant>баланы патронаттық тәрбиеге беру қағидалары<variant>дұрыс жауап жоқ
+<question> бала патронаттық тәрбиешілерге тек өзінің келісімімен қандай жасқа толғанда беріледі<variant>он жасқа толғанда<variant>жеті жасқа толғанда<variant>он төрт жасқа толғанда<variant>он екі жасқа толғанда<variant>он алты жасқа толғанда
+<question> жетім балаларды, ата-анасының қамқорлығынсыз қалған балаларды қабылдаушы отбасына берудің негізі не болып табылады<variant>қабылдаушы отбасына беру туралы шарт<variant>қабылдаушы отбасына беру туралы келісім<variant>қабылдаушы отбасына беру туралы ереже<variant>қабылдаушы отбасына беру қағидалары<variant>дұрыс жауап жоқ
+<question> бала қонақтық отбасына тек өзінің келісімімен қандай жасқа толғанда беріледі<variant>он жасқа толғанда<variant>жеті жасқа толғанда<variant>он төрт жасқа толғанда<variant>он екі жасқа толғанда<variant>он алты жасқа толғанда
+<question> соттан тыс тәртіпте жасалған алимент төлеу туралы келісім қандай нысанда жазбаша түрде рәсімделеді<variant>барлық жауап дұрыс<variant>дұрыс жауап жоқ<variant>алимент төлеу туралы келісім – нотариуспен куәландырылады<variant>дауды (қақтығысты) реттеу туралы келісім – медиатормен рәсімделеді<variant>алимент төлеу туралы дауды партисипативтік рәсім тәртібімен реттеу туралы келісім – адвокаттармен, заң консультанттары палатасының мүшелерімен рәсімделеді
+<question> алименттер қай кезден бастап тағайындалады<variant>сотқа жүгінген кезден бастап<variant>баланың туған күнінен бастап<variant>сот шешімі шығарылған күннен бастап<variant>сот шешімі заңды күшіне енген күннен бастап<variant>соңғы үш жыл үшін
+<question> алимент төлеу туралы келісім болмаған жағдайда, кәмелетке толмаған бір балаға алимент сот арқылы ай сайын қандай мөлшерде өндіріледі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 1/4 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 1/3 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің жартысы<variant>ата-анасының табысының және (немесе) өзге де кірісінің 2/3 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 3/4 бөлігі
+<question> алимент төлеу туралы келісім болмаған жағдайда, кәмелетке толмаған екі балаға алимент сот арқылы ай сайын қандай мөлшерде өндіріледі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 1/3 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің жартысы<variant>ата-анасының табысының және (немесе) өзге де кірісінің 2/3 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 3/4 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 1/4 бөлігі
+<question> алимент төлеу туралы келісім болмаған жағдайда, кәмелетке толмаған үш және одан да көп балаға алимент сот арқылы ай сайын қандай мөлшерде өндіріледі<variant>ата-анасының табысының және (немесе) өзге де кірісінің жартысы<variant>ата-анасының табысының және (немесе) өзге де кірісінің 2/3 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 3/4 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 1/4 бөлігі<variant>ата-анасының табысының және (немесе) өзге де кірісінің 1/3 бөлігі
+<question> некені (ерлі-зайыптылықты) бұзғаннан кейін бұрынғы жұбайына алимент мөлшері мен оны төлеу тәртібі қалай айқындалады<variant>бұрынғы ерлі-зайыптылар арасындағы келісіммен немесе сот арқылы<variant>бұрынғы ерлі-зайыптылар арасындағы келісіммен<variant>сот арқылы<variant>сот немесе нотариус арқылы<variant>нотариус арқылы
+<question> бас бостандығынан айыру орындарында жазасын өтеп жатқан тұлғалар үшін, егер борышкер осы кезеңде жұмыс істемесе, алимент бойынша берешек қалай айқындалады<variant>Қазақстан Республикасындағы орташа айлық жалақы мөлшерінен<variant>бір айлық есептік көрсеткіш мөлшерінде<variant>бюджет қаражатынан және (немесе) Мемлекеттік әлеуметтік сақтандыру қорынан төленетін жәрдемақылар мен әлеуметтік төлемдерден<variant>ай сайынғы жалақысы мен өзге де табыстарынан<variant>дұрыс жауап жоқ
+<question> мүгедектігі бар борышкерлер үшін, егер олар жұмыс істемесе, алименттің ай сайынғы төлемі немесе берешегі қалай айқындалады<variant>бюджет қаражатынан және (немесе) Мемлекеттік әлеуметтік сақтандыру қорынан төленетін ай сайынғы жәрдемақылар мен әлеуметтік төлемдерден<variant>бір айлық есептік көрсеткіш мөлшерінде<variant>Қазақстан Республикасындағы орташа айлық жалақы мөлшерінен<variant>ай сайынғы жалақысы мен өзге де табыстарынан<variant>дұрыс жауап жоқ
+<question> алимент төлеуге міндетті тұлға осы кезеңде жұмыс істемесе немесе оның жалақысы мен өзге де табысын растайтын құжаттар ұсынылмаса, алименттің ай сайынғы төлемі және (немесе) берешегі қалай айқындалады<variant>Қазақстан Республикасындағы орташа айлық жалақы мөлшерінен<variant>бюджет қаражатынан және (немесе) Мемлекеттік әлеуметтік сақтандыру қорынан төленетін ай сайынғы жәрдемақылар мен әлеуметтік төлемдерден<variant>бір айлық есептік көрсеткіш мөлшерінде<variant>ай сайынғы жалақысы мен өзге де табыстарынан<variant>дұрыс жауап жоқ
+<question> алимент төлеу туралы келісім немесе сот шешімі бойынша алимент төлеуге міндетті тұлғаның кінәсінен берешек пайда болған жағдайда, кінәлі тұлға алимент алушыға қандай мөлшерде айыппұл (өсімпұл) төлейді<variant>төленбеген алимент сомасының әрбір кешіктірілген күні үшін оннан бір пайыз мөлшерінде<variant>төленбеген алимент сомасының әрбір кешіктірілген күні үшін бестен бір пайыз мөлшерінде<variant>төленбеген алимент сомасының әрбір кешіктірілген күні үшін бір пайыз мөлшерінде<variant>төленбеген алимент сомасының әрбір кешіктірілген күні үшін жарты пайыз мөлшерінде<variant>дұрыс жауап жоқ
+<question> сот тәртібімен өндірілетін алимент төлеу қашан тоқтатылады (дұрыс жауапты көрсетіңіз):<variant>барлық жауап дұрыс<variant>асырау үшін алимент өндірілген бала асырап алынған жағдайда<variant>сотпен алимент алушының еңбекке қабілеттілігі қалпына келтірілгені немесе көмекке мұқтаждығы тоқтатылғаны танылған жағдайда<variant>еңбекке қабілетсіз, көмекке мұқтаж бұрынғы жұбай – алимент алушы жаңа некеге тұрған жағдайда<variant>алимент алушы немесе алимент төлеуге міндетті тұлға қайтыс болған жағдайда
+<question> некеге тұрған кезде ерлі-зайыптылар өз қалауы бойынша<variant>барлық жауап дұрыс<variant>екеуінің бірінің тегін ортақ тегі ретінде таңдайды<variant>әрқайсысы өзінің некеге дейінгі тегін сақтайды<variant>бірі (немесе екеуі де) өз тегіне жұбайының тегін қосады<variant>неке шартын жасайды
+<question> некені мемлекеттік тіркеу кезінде тегі өзгерген жағдайда азамат жеке басын куәландыратын құжаттарды қандай мерзімде ауыстыруға міндетті<variant>бір ай ішінде<variant>10 жұмыс күні ішінде<variant>15 жұмыс күні ішінде<variant>15 күн ішінде<variant>екі ай ішінде
+<question> неке (ерлі-зайыптылық) бұзылған жағдайда ерлі-зайыптылар қандай құқыққа ие<variant>некеге тұрған кезде таңдалған тегін сақтауға немесе некеге дейінгі тегін қалпына келтіруге<variant>некеге тұрған кезде таңдалған тегін сақтауға<variant>некеге дейінгі тегін қалпына келтіруге<variant>екінші жұбайдың тегін міндетті түрде өзгертуге әкеледі<variant>дұрыс жауап жоқ
+<question> неке (ерлі-зайыптылық) кезінде ерлі-зайыптылар жинаған мүлік олардың қандай меншігі болып табылады<variant>ортақ бірлескен меншік<variant>ортақ меншік<variant>бірлескен меншік<variant>заңды бірлескен меншік<variant>дұрыс жауап жоқ
+<question> ерлі-зайыптылардың әрқайсысының жеке меншігіне не жатады<variant>барлық жауап дұрыс<variant>некеге дейін әрқайсысына тиесілі болған мүлік<variant>неке кезінде сыйға тарту, мұрагерлік немесе өзге де өтеусіз мәмілелер бойынша алынған мүлік<variant>жеке пайдалануға арналған заттар (киім, аяқ киім және т.б.), бағалы бұйымдар мен сән-салтанат заттарын қоспағанда, тіпті олар неке кезінде ортақ қаражат есебінен алынған болса да<variant>некелік қатынастар іс жүзінде тоқтатылуына байланысты бөлек тұрған кезеңде әрқайсысы тапқан мүлік
+<question> төмендегілердің қайсысы ерлі-зайыптылардың әрқайсысының жеке меншігіне жатпайды<variant>неке кезінде ерлі-зайыптылардың жинаған мүлкі<variant>некеге дейін әрқайсысына тиесілі болған мүлік<variant>неке кезінде сыйға тарту, мұрагерлік немесе өзге де өтеусіз мәмілелер бойынша алынған мүлік<variant>жеке пайдалануға арналған заттар (киім, аяқ киім және т.б.), бағалы бұйымдар мен сән-салтанат заттарын қоспағанда<variant>некелік қатынастар іс жүзінде тоқтатылуына байланысты бөлек тұрған кезеңде әрқайсысы тапқан мүлік
+<question> дау туындаған жағдайда ерлі-зайыптылардың ортақ мүлкін бөлу және ондағы үлестерін айқындау қандай тәртіппен жүргізіледі<variant>медиация немесе сот тәртібімен<variant>медиация немесе ортақ мүлікті бөлу туралы келісім арқылы<variant>сот тәртібімен<variant>медиация арқылы<variant>ортақ мүлікті бөлу туралы келісім арқылы
+<question> некесі бұзылған ерлі-зайыптылардың ортақ мүлкін бөлу туралы талаптарына талап қою мерзімі қолданыла ма<variant>неке бұзылған сәттен бастап үш жылдық талап қою мерзімі қолданылады<variant>талап қою мерзімі белгіленбеген<variant>неке бұзылған сәттен бастап бес жылдық талап қою мерзімі қолданылады<variant>неке бұзылған сәттен бастап он жылдық талап қою мерзімі қолданылады<variant>дұрыс жауап жоқ
+<question> неке шарты қандай нысанда жасалады<variant>жазбаша нысанда жасалып, міндетті түрде нотариатта куәландырылады<variant>жазбаша нысанда жасалады<variant>нотариалдық нысанда жасалады<variant>ауызша нысанда жасалып, міндетті түрде нотариатта куәландырылады<variant>ауызша нысанда жасалады
+<question> өзара некеде тұрған тұлғалардан туған баланың шығу тегі немен расталады<variant>ата-анасының неке қию туралы куәлігімен<variant>баланың анасынан медициналық ұйымында туғанын растайтын құжаттар негізінде<variant>суррогат ана болу туралы жасалған шарт негізінде<variant>баланың анасы мен әкесінің жазбаша өтініші негізінде<variant>дұрыс жауап жоқ
+<question> баланың анасымен некеде тұрмайтын тұлғаның әкелігі қалай белгіленеді<variant>баланың әкесі мен анасының бірлескен өтініші арқылы тіркеуші органға<variant>баланың анасынан медициналық ұйымында туғанын растайтын құжаттар негізінде<variant>ата-анасының неке қию туралы куәлігі негізінде<variant>суррогат ана болу туралы шарт негізінде<variant>дұрыс жауап жоқ
+<question> егер баланың әкесі анасының жұбайы болып табылмайтын ер адам екені анықталса, анасы оны өз күтіміне байланысты шығындарды өтеуге сот тәртібімен талап ете алады<variant>қалыпты босану кезінде – босануға дейін 70 күнтізбелік күн және босанғаннан кейін 56 күнтізбелік күн ішінде<variant>ананың жүктілік кезеңінде және баланың бірінші жылы ішінде<variant>ананың жүктілік кезеңінде және баланың үш жасына дейін<variant>барлық жауап дұрыс<variant>дұрыс жауап жоқ
+<question> он сегіз жасқа (кәмелетке) толған тұлғаға қатысты әкелікті анықтау<variant>тек оның келісімімен ғана жол беріледі<variant>жол берілмейді<variant>анасының өтініші бойынша жүргізіледі<variant>болжамды әкенің өтініші бойынша жүргізіледі<variant>дұрыс жауап жоқ
+<question> туу туралы актілер жазбасында ата-аналарды көрсету даулануы мүмкін<variant>тек сот тәртібімен<variant>ерікті түрде<variant>ерікті түрде және сот тәртібімен<variant>медиация тәртібімен<variant>дұрыс жауап жоқ
+<question> баланың аты және (немесе) тегі туралы ата-аналар арасында туындаған келіспеушіліктер қалай шешіледі<variant>сот тәртібімен<variant>медиация тәртібімен<variant>нотариуста<variant>қорғаншылық және қамқоршылық органдарында<variant>дұрыс жауап жоқ
+<question> ата-анасының ұлты әртүрлі болған жағдайда, баланың ұлты оның әкесінің немесе анасының ұлтына сәйкес оның қалауы бойынша қашан анықталады<variant>оған жеке куәлік немесе паспорт берілген кезде<variant>оған туу туралы куәлік берілген кезде<variant>оған паспорт берілген кезде<variant>он сегіз жасқа толғанда<variant>дұрыс жауап жоқ
+<question> ата-аналық құқықтардан айыру туралы істер кімдердің қатысуымен қаралады<variant>прокурордың және қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органның қатысуымен<variant>прокурордың қатысуымен<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органның қатысуымен<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органның және медициналық ұйымның қатысуымен<variant>прокурор мен медиатордың қатысуымен
+<question> ата-аналық құқықтардан айыру туралы сот шешімі заңды күшіне енгеннен кейін баланы асырап алуға қандай мерзім өткен соң жол беріледі<variant>алты ай өткен соң<variant>үш ай өткен соң<variant>бір жыл өткен соң<variant>бір ай өткен соң<variant>үш жыл өткен соң
+<question> ата-анасының біреуі ата-аналық құқықтарынан айырылған, ал екіншісі айырылмаған жағдайда баланы асырап алуға жол беріле ме<variant>екінші ата-ананың келісімімен жол беріледі<variant>екінші ата-ананың келісімінсіз жол беріледі<variant>жол берілмейді<variant>екінші ата-ананы да ата-аналық құқықтарынан айырғаннан кейін ғана жол беріледі<variant>бұл мәселе заңнамамен реттелмеген
+<question> ата-аналық құқықтарды қалпына келтіру қалай жүзеге асырылады<variant>сот тәртібімен<variant>ерікті түрде және сот тәртібімен<variant>ерікті түрде<variant>медиация және сот тәртібімен<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органда
+<question> ата-аналық құқықтарды шектеу қалай жүзеге асырылады<variant>сот тәртібімен<variant>ерікті түрде және сот тәртібімен<variant>ерікті түрде<variant>медиация және сот тәртібімен<variant>қорғаншылық немесе қамқоршылық функцияларын жүзеге асыратын органда
+<question> құқықтық білім мен сыбайлас жемқорлыққа қарсы дүниетанымды қалыптастыруға бағытталған оқу пәні<variant>Құқық негіздері және сыбайлас жемқорлыққа қарсы мәдениет<variant>Саясаттану<variant>Философия<variant>Әлеуметтану<variant>Құқықтану
+<question> басқару саласындағы қатынастарды реттейтін құқық саласы<variant>әкімшілік құқық<variant>қылмыстық құқық<variant>отбасылық құқық<variant>азаматтық құқық<variant>еңбек құқығы
+<question> мүліктік және мүліктік емес, мүліктік қатынастармен байланысты және байланыссыз қатынастарды реттейтін құқық саласы<variant>азаматтық құқық<variant>қылмыстық құқық<variant>әкімшілік құқық<variant>еңбек құқығы<variant>отбасылық құқық
+<question> қылмыс жасағаны үшін жауапкершілікті айқындайтын құқық саласы<variant>қылмыстық құқық<variant>азаматтық құқық<variant>әкімшілік құқық<variant>еңбек құқығы<variant>отбасылық құқық
+<question> асырап алу (удочерение) тәртібін реттейтін құқық саласы<variant>отбасылық құқық<variant>қылмыстық құқық<variant>азаматтық құқық<variant>әкімшілік құқық<variant>еңбек құқығы
+<question> белгіленбеген жерден көшеден өткені үшін жауапкершілікті айқындайтын құқық саласы<variant>әкімшілік құқық<variant>отбасылық құқық<variant>қылмыстық құқық<variant>азаматтық құқық<variant>еңбек құқығы
+<question> шарттық міндеттемелерді орындамағаны үшін жауапкершілікті айқындайтын құқық саласы<variant>азаматтық құқық<variant>әкімшілік құқық<variant>отбасылық құқық<variant>қылмыстық құқық<variant>еңбек құқығы
+<question> мұрагерлікті реттейтін құқық саласы<variant>азаматтық құқық<variant>әкімшілік құқық<variant>отбасылық құқық<variant>қылмыстық құқық<variant>еңбек құқығы
+<question> есірткі заттарын таратқаны үшін жауапкершілікті айқындайтын құқық саласы<variant>қылмыстық құқық<variant>азаматтық құқық<variant>әкімшілік құқық<variant>отбасылық құқық<variant>еңбек құқығы
+<question> қаржылық пирамиданы құрғаны үшін жауапкершілікті айқындайтын құқық саласы<variant>қылмыстық құқық<variant>азаматтық құқық<variant>әкімшілік құқық<variant>қаржы құқығы<variant>еңбек құқығы
+<question> ақша қорларын қалыптастыру, бөлу және пайдалану тәртібін айқындайтын құқық саласы<variant>қаржы құқығы<variant>қылмыстық құқық<variant>азаматтық құқық<variant>әкімшілік құқық<variant>еңбек құқығы
+<question> валюталық саясатты реттейтін құқық саласы<variant>қаржы құқығы<variant>қылмыстық құқық<variant>азаматтық құқық<variant>әкімшілік құқық<variant>еңбек құқығы
+<question> бес күндік жұмыс аптасында жұмыс уақытының ұзақтығы (вахталық әдіспен жұмыс істеуді қоспағанда) қанша сағаттан аспауы тиіс<variant>40<variant>36<variant>50<variant>65<variant>30
+<question> алты күндік жұмыс аптасында жұмыс уақытының ұзақтығы (вахталық әдіспен жұмыс істеуді қоспағанда) қанша сағаттан аспауы тиіс<variant>40<variant>36<variant>50<variant>65<variant>30
+<question> құқық бұзушылық құрамының барлық элементтері болған жағдайда ғана құқық бұзушы жауапкершілікке тартылады. Міндетті элементтердің саны қанша<variant>4<variant>3<variant>5<variant>6<variant>2
+<question> құқық бұзушылық құрамында қол сұғылатын құқық немесе игілік қалай аталады<variant>объект<variant>субъект<variant>объективтік жағы<variant>субъективтік жағы<variant>санкция
+<question> құқық бұзушылық құрамында жазаланатын әрекетті жасаған, есі дұрыс жеке тұлға қалай аталады<variant>субъект<variant>объект<variant>объективтік жағы<variant>субъективтік жағы<variant>санкция
+<question> тұлғаның өзі жасаған құқыққа қарсы әрекетке психоэмоционалдық қатынасы қалай аталады<variant>субъективтік жағы<variant>объект<variant>субъект<variant>объективтік жағы<variant>санкция
+<question> құқық бұзушылықтың уақыт, орын, тәсіл сияқты белгілермен сипатталатын сыртқы жағы қалай аталады<variant>объективтік жағы<variant>субъективтік жағы<variant>объект<variant>субъект<variant>санкция
+<question> құқық нормасы үш элементтен тұрады, гипотеза дегеніміз не<variant>құқық нормасын қолданудың шарты, құқықтық негізі. Мысалы, сіз жолдың жүріс бөлігінде болсаңыз, сізге жол қозғалысы ережелері қолданылады<variant>құқық нормасын қолдану үшін орындалуы немесе орындалмауы тиіс әрекет. Мысалы, белгіленбеген жерден жолдан өту айыппұл түріндегі әкімшілік жауапкершілікке әкеледі<variant>құқық бұзушылық жасағаны үшін көзделген мәжбүрлеу шарасы. Мысалы, есірткі таратқаны үшін 5 жылдан өмір бойына бас бостандығынан айыру көзделген<variant>құқық бұзушылықтың уақыт, орын, тәсілмен сипатталатын сыртқы жағы<variant>тұлғаның өзі жасаған құқыққа қарсы әрекетке психоэмоционалдық қатынасы
+<question> құқық нормасы үш элементтен тұрады, диспозиция дегеніміз не<variant>құқық нормасын қолдану үшін орындалуы немесе орындалмауы тиіс әрекет. Мысалы, белгіленбеген жерден жолдан өту айыппұл түріндегі әкімшілік жауапкершілікке әкеледі<variant>құқық бұзушылық жасағаны үшін көзделген мәжбүрлеу шарасы. Мысалы, есірткі таратқаны үшін 5 жылдан өмір бойына бас бостандығынан айыру көзделген<variant>құқық бұзушылықтың уақыт, орын, тәсілмен сипатталатын сыртқы жағы<variant>тұлғаның өзі жасаған құқыққа қарсы әрекетке психоэмоционалдық қатынасы<variant>құқық нормасын қолданудың шарты, құқықтық негізі. Мысалы, сіз жолдың жүріс бөлігінде болсаңыз, сізге жол қозғалысы ережелері қолданылады
+<question> құқық нормасы үш элементтен тұрады, санкция дегеніміз не<variant>құқық бұзушылық жасағаны үшін көзделген мәжбүрлеу шарасы. Мысалы, есірткі таратқаны үшін 5 жылдан өмір бойына бас бостандығынан айыру көзделген<variant>құқық бұзушылықтың уақыт, орын, тәсілмен сипатталатын сыртқы жағы<variant>тұлғаның өзі жасаған құқыққа қарсы әрекетке психоэмоционалдық қатынасы<variant>құқық нормасын қолданудың шарты, құқықтық негізі. Мысалы, сіз жолдың жүріс бөлігінде болсаңыз, сізге жол қозғалысы ережелері қолданылады<variant>құқық нормасын қолдану үшін орындалуы немесе орындалмауы тиіс әрекет. Мысалы, белгіленбеген жерден жолдан өту айыппұл түріндегі әкімшілік жауапкершілікке әкеледі
+<question> бөтеннің мүлкін жасырын ұрлау<variant>ұрлық<variant>тонау<variant>қарақшылық<variant>алаяқтық<variant>бопсалау
+<question> бөтеннің мүлкін ашық түрде ұрлау<variant>тонау<variant>ұрлық<variant>алаяқтық<variant>бопсалау<variant>сеніп тапсырылған мүлікті ысырап ету
+<question> Макиавелли сыбайлас жемқорлықты немен салыстырған<variant>қызбамен<variant>нашақорлықпен<variant>сатқындықпен<variant>есі ауысумен<variant>ауамен
+<question> жұмысқа орналасатын бір жұмысшы үшін еңбек шартының нысаны<variant>жеке еңбек шарты<variant>ұжымдық еңбек шарты<variant>қарапайым ауызша шарт<variant>күрделі жазбаша шарт<variant>нотариалдық еңбек шарты
+<question> екі немесе одан да көп тараптардың ерікті келісімі<variant>шарт<variant>заң<variant>құқық нормасы<variant>доктрина<variant>спецификация
+<question> сыбайлас жемқорлық құқық бұзушылықтарының объектісі не болып табылады<variant>мемлекеттік билік институттарының қалыпты жұмыс істеуі<variant>мемлекеттік қызметшілердің мүліктік жауапкершілігі<variant>халықтың денсаулығы<variant>қоғамдық мораль және денсаулық<variant>меншік
+<question> 1998 жылы сыбайлас жемқорлықтың жолын кесуге және оны анықтауға бағытталған қандай нормативтік-құқықтық акт қабылданды<variant>Қазақстан Республикасының «Сыбайлас жемқорлыққа қарсы күрес туралы» заңы<variant>Қазақстан Республикасының «Сыбайлас жемқорлыққа қарсы іс-қимыл туралы» заңы<variant>Қазақстан Республикасының Әкімшілік құқық бұзушылық туралы кодексі<variant>Қазақстан Республикасының Қылмыстық кодексі<variant>Қазақстан Республикасы Президентінің «Ұйымдасқан және сыбайлас жемқорлық қылмыспен күрес тиімділігін арттыру туралы» жарлығы
+<question> 2015 жылы сыбайлас жемқорлықтың алдын алуға бағытталған қандай нормативтік-құқықтық акт қабылданды<variant>Қазақстан Республикасының «Сыбайлас жемқорлыққа қарсы іс-қимыл туралы» заңы<variant>Қазақстан Республикасының Әкімшілік құқық бұзушылық туралы кодексі<variant>Қазақстан Республикасының Қылмыстық кодексі<variant>Қазақстан Республикасы Президентінің «Ұйымдасқан және сыбайлас жемқорлық қылмыспен күрес тиімділігін арттыру туралы» жарлығы<variant>Қазақстан Республикасының «Сыбайлас жемқорлыққа қарсы күрес туралы» заңы
+<question> ТМД елдері арасында «Сыбайлас жемқорлыққа қарсы күрес туралы» заңды алғаш болып қай мемлекет қабылдады<variant>Қазақстан<variant>Қырғызстан<variant>Түрікменстан<variant>Өзбекстан<variant>Тәжікстан
+<question> қызмет көрсетуші мен қызмет алушы арасындағы тікелей байланысты болдырмайтын халыққа қызмет көрсету орталықтары қай жылы ашылды<variant>2006<variant>2008<variant>2009<variant>2012<variant>2000
+<question> сыбайлас жемқорлықты қабылдау индексін анықтайтын және елдердің жемқорлық деңгейі бойынша рейтингін жасайтын халықаралық үкіметтік емес ұйым<variant>Трансперенси Интернейшнл<variant>ЕҚЫҰ<variant>БҰҰ<variant>ГРЕКО<variant>ШЫҰ
+<question> бас бостандығынан айыру жазасы қай заңдық жауапкершілік түріне тән<variant>қылмыстық<variant>азаматтық-құқықтық<variant>әкімшілік<variant>прокурорлық<variant>тәртіптік
+<question> заңдық жауапкершіліктің қай түрі болмайды<variant>прокурорлық<variant>қылмыстық<variant>азаматтық-құқықтық<variant>әкімшілік<variant>тәртіптік
+<question> «коррупция» сөзі латын тілінен шыққан және нені білдіреді<variant>ыдырау<variant>билік<variant>жағымпаздық<variant>қызмет<variant>пайда
+<question> сыбайлас жемқорлық қылмыстарының субъективтік жағы қандай кінә нысанымен сипатталады<variant>тікелей қасақаналық<variant>жанама қасақаналық<variant>менмендік<variant>абайсыздық<variant>немқұрайлылық
+<question> сыбайлас жемқорлық қылмыстарының негізгі объектісі не болып табылады<variant>мемлекеттік билік институттарының қалыпты жұмыс істеуі<variant>азаматтардың өмірі мен денсаулығы<variant>меншік, кез келген мүлік немесе мүлікке құқық<variant>көліктегі қауіпсіздік<variant>құқық бұзушылық жасаған тұлға
+<question> сыбайлас жемқорлық құқық бұзушылық жасағаны үшін кімдер жауапкершілікке және жазаға тартылмайды<variant>сотпен әрекет қабілеттілігі шектелген жеке тұлғалар<variant>сыбайлас жемқорлыққа қарсы еріктілер<variant>мемлекеттік қызметшілер<variant>шетел азаматтары<variant>ұлттық компаниялардың қызметкерлері
+<question> Қазақстанның құқықтық жүйесіне тән емес құқықтық тәртіп қағидаты қайсысы<variant>кінәлілік презумпциясы<variant>кінәсіздік презумпциясы<variant>барлығының заң алдында теңдігі<variant>гуманизм<variant>жеке кінәлі жауапкершілік қағидаты
+<question> БҰҰ-ның сыбайлас жемқорлыққа қарсы конвенциясы Бас Ассамблеямен қай жылы қабылданды<variant>2003 ж<variant>2000 ж<variant>1988 ж<variant>1998 ж<variant>2015 ж
+<question> БҰҰ-ның сыбайлас жемқорлыққа қарсы конвенциясы Қазақстан Республикасы Парламентімен қай жылы ратификацияланды<variant>2008 ж<variant>2003 ж<variant>2005 ж<variant>2015 ж<variant>2018 ж
+<question> Ли Куан Ю сыбайлас жемқорлыққа қарсы күресті қай елде жүргізді<variant>Сингапурда<variant>Оңтүстік Кореяда<variant>Қытайда<variant>Гонконгта<variant>Үндістанда
+<question> Меритократия - бұл<variant> кәсіби мемлекеттік қызметті қалыптастыру моделі<variant> заңмен тыйым салынбаған тәсілдер арқылы шенеуніктер билігіне қарсы күрес<variant> бейбітшілікті сақтауға бағытталған мемлекеттік билік моделі<variant> сыбайлас жемқорлыққа қарсы мінез-құлық бағдарламасы<variant> әлемдік тәртіп билігі
+<question> Төменде көрсетілгендердің қайсысы ҚР ҚК 366-бабы «Пара алу» бойынша қылмыстық жауапкершілікке тартылмайды?<variant> оқытушы<variant> мемлекеттік қызметші<variant> мектеп директоры<variant> парламент депутаты<variant> судья
+<question> Белгілі бір субъектінің құқық бұзушылық жасауын болдырмау – бұл:<variant> жеке превенция<variant> жалпы превенция<variant> жеке жаза<variant> ұжымдық жаза<variant> қоғамдық әділеттілік
+<question> Дәл осы мемлекеттік органдар жүйесінде сыбайлас жемқорлықтың таралуы азаматтардың құқықтары, бостандықтары және заңды мүдделері ең ауыр түрде бұзылатынын білдіреді<variant> құқық қорғау органдары<variant> еңбек және халықты әлеуметтік қорғау министрлігі<variant> мәдениет және спорт министрлігі<variant> денсаулық сақтау министрлігі<variant> ғылым және білім министрлігі
+<question> Шумер патшасы Уринимгинаға тиесілі, оның бағыныштыларының сыбайлас жемқорлық әрекеттері туралы айтылатын ең көне мәтіндер қай кезеңге жатады:<variant> б.з.д. 24 ғасыр<variant> б.з.д. 7 ғасыр<variant> б.з.д. 10 ғасыр<variant> б.з.д. 17 ғасыр<variant> б.з.д. 20 ғасыр
+<question> АҚШ-та сыбайлас жемқорлық қылмыстарын қай құқық қорғау органы тергейді?<variant> Федералдық тергеу бюросы<variant> тергеу комитеті<variant> федералдық қауіпсіздік қызметі<variant> ішкі істер департаменті<variant> ұлттық бюро
+<question> «Сыбайлас жемқорлыққа қарсы іс-қимыл туралы» Заң қашан күшіне енді<variant> 2016 жылғы 1 қаңтар<variant> 2015 жылғы 1 қаңтар<variant> 2015 жылғы 14 маусым<variant> 2016 жылғы 14 маусым<variant> 2017 жылғы 1 қаңтар
+<question> Мүдделер қақтығысы дегеніміз:<variant> мемлекеттік қызметші жеке мүдделеріне немесе жақындарының мүдделеріне қатысты шешім қабылдауы қажет болатын жағдай<variant> шенеунікте өз міндеттерін орындаудың екі мүмкін механизмі болған жағдай<variant> қол қою құқығын орынбасарына беру<variant> шенеунік басқа нормативтік актінің бар екенін біле тұра, бір нормативтік актіге сәйкес әрекет ететін жағдай<variant> пара беруші мен пара алушы арасындағы қатынас моделі
+<question> ҚР «Сыбайлас жемқорлыққа қарсы іс-қимыл туралы» Заңының 5-бабы 1-тармағына сәйкес негізгі мақсат:<variant> қоғамдағы сыбайлас жемқорлықты жою<variant> мемлекеттегі сыбайлас жемқорлықты жою<variant> қоғамдағы сыбайлас жемқорлықты азайту<variant> мемлекеттегі сыбайлас жемқорлықты азайту<variant> әлем елдеріндегі сыбайлас жемқорлықты және оны жою тетіктерін зерттеу
+<question> Қызмет көрсетуші мен қызмет алушы арасында тікелей байланыс болатын сыбайлас жемқорлық түрі<variant> тұрмыстық сыбайлас жемқорлық<variant> ұйымдасқан сыбайлас жемқорлық<variant> жоғары деңгейдегі сыбайлас жемқорлық<variant> орта деңгейдегі (аралық) сыбайлас жемқорлық<variant> оккупациялық сыбайлас жемқорлық
+<question> Сыбайлас жемқорлыққа қарсы қызметтің сенім телефоны<variant> 1424<variant> 1414<variant> 1224<variant> 1111<variant> 112
+<question> 2022 жылы «ҚР-ның 2025-2025 жылдарға арналған сыбайлас жемқорлыққа қарсы стратегиясын» қандай нормативтік құжат алмастырды?<variant> Сыбайлас жемқорлыққа қарсы саясат тұжырымдамасы<variant> Сыбайлас жемқорлыққа қарсы іс-қимыл туралы заң<variant> Құқықтық саясат тұжырымдамасы<variant> Президенттің жыл сайынғы жолдауы<variant> Сыбайлас жемқорлыққа қарсы күрес туралы заң
+<question> Академиялық адалдық нормаларын бұзу болып табылмайтынын анықтаңыз:<variant> өз-өзіне сілтеме жасау (самоцитирование)<variant> плагиат<variant> тапсырмаларды басқа адамға орындату<variant> көшіріп алу<variant> оқытушыны сатып алу
+<question> «ҚР-ның сыбайлас жемқорлыққа қарсы тұжырымдамасы» бойынша 2024 жылға арналған Transparency International сыбайлас жемқорлықты қабылдау индексінің стратегиялық көрсеткіші<variant> 44<variant> 43<variant> 47<variant> 41<variant> 45
+<question> «ҚР-ның сыбайлас жемқорлыққа қарсы тұжырымдамасы» бойынша 2025 жылға арналған Transparency International сыбайлас жемқорлықты қабылдау индексінің стратегиялық көрсеткіші<variant> 45<variant> 43<variant> 47<variant> 41<variant> 44
+<question> «ҚР-ның сыбайлас жемқорлыққа қарсы тұжырымдамасы» бойынша 2026 жылға арналған Transparency International сыбайлас жемқорлықты қабылдау индексінің стратегиялық көрсеткіші<variant> 47<variant> 43<variant> 46<variant> 41<variant> 45
+<question> Азаматтар мен кәсіпкерлерді олардың құқықтары туралы нысаналы түрде ақпараттандыруды қамтамасыз ету, қолданыстағы құқықтық актілерді түсінікті және қысқа тілмен түсіндіру, сондай-ақ нақты өмірлік жағдайлар мен заңдық фактілер бойынша цифрлық шешімдерді қолдану арқылы құқықтық насихатты жетілдіру (2022–2023 жж.) орындаушы ретінде бекітілген:<variant> Әділет министрлігі және мүдделі мемлекеттік органдар<variant> Сыбайлас жемқорлыққа қарсы қызмет<variant> Ғылым және жоғары білім министрлігі және Оқу-ағарту министрлігі<variant> Ішкі істер министрлігі<variant> ҚР Бас прокуратурасы және Жоғарғы Соты
+<question> Қазақстан Республикасының «Сыбайлас жемқорлыққа қарсы іс-қимыл туралы» Заңының негізгі мақсаты қандай?<variant> сыбайлас жемқорлық құқық бұзушылықтарының алдын алу<variant> азаматтық құқықтарды қорғау<variant> салықтық жеңілдіктерді белгілеу<variant> экономикалық қызметті реттеу<variant> әкімшілік рәсімдерді жеңілдету
+<question> Заңға сәйкес сыбайлас жемқорлық қандай құқық бұзушылық түріне жатады?<variant> қылмыстық және әкімшілік<variant> әкімшілік<variant> азаматтық<variant> қаржылық<variant> отбасылық
+<question> Төмендегі ұғымдардың қайсысы сыбайлас жемқорлықты анықтайды?<variant> лауазымдық өкілеттіктерді жеке мүдде үшін теріс пайдалану<variant> мемлекеттік органдардың жұмысын жеңілдету<variant> заңды шешімдер қабылдау<variant> жеңілдетілген рұқсаттар беру<variant> коммерциялық мәмілелерді реттеу
+<question> Сыбайлас жемқорлыққа қарсы іс-қимыл бойынша заңда қандай шаралар қарастырылған?<variant> білім беру және алдын алу шаралары<variant> БАҚ-ты бақылау<variant> бизнес үшін есептілікті жеңілдету<variant> шетелдік инвестицияларды реттеу<variant> мемлекеттік қаржыландыруды арттыру
+<question> Сыбайлас жемқорлыққа қарсы іс-қимылдың негізгі қағидаттарына қайсысы жатпайды?<variant> пара алушылардың құпиялылығын сақтау<variant> заңдылық<variant> ашықтық<variant> бақылаудың үздіксіздігі<variant> жауапкершілік
+<question> Сыбайлас жемқорлыққа қарсы іс-қимыл туралы заң нормаларын кімдер сақтауға міндетті?<variant> Қазақстан Республикасының барлық азаматтары, мәртебесіне қарамастан<variant> тек мемлекеттік қызметшілер<variant> тек жеке сектор қызметкерлері<variant> тек халықаралық өкілдер<variant> тек құқық қорғау органдарының қызметкерлері
+<question> Сыбайлас жемқорлыққа қарсы іс-қимыл саласындағы құқықтық саясаттың негізі не болып табылады?<variant> Қазақстан Республикасының Конституциясы<variant> халықаралық келісімдер<variant> жеке сектордың ұсыныстары<variant> Президенттің жарлықтары<variant> жергілікті органдардың шешімдері
+<question> Сыбайлас жемқорлыққа қарсы іс-қимылға қандай органдар қатысады?<variant> барлық мемлекеттік органдар мен ұйымдар<variant> тек прокуратура<variant> тек қаржылық бақылау органдары<variant> коммерциялық ұйымдар<variant> тек соттар
+<question> Сыбайлас жемқорлыққа қарсы іс-қимыл бойынша мемлекеттік органдардың міндеттеріне не кірмейді?<variant> сыбайлас жемқорлық құқық бұзушылықтары туралы ақпаратты жасыру<variant> сыбайлас жемқорлыққа қарсы саясатты әзірлеу<variant> нормативтік актілерге сыбайлас жемқорлыққа қарсы сараптама жүргізу<variant> халықаралық ұйымдармен өзара іс-қимыл жасау<variant> сыбайлас жемқорлық туралы хабарлаған тұлғаларды қорғауды қамтамасыз ету
+<question> Сыбайлас жемқорлық құқық бұзушылық деп не түсініледі?<variant> лауазымды тұлғаның өз өкілеттіктерін заңсыз пайдалануы<variant> мемлекет мүддесі үшін әрекет немесе әрекетсіздік<variant> еңбек шартының кез келген бұзылуы<variant> кез келген коммерциялық мәміле<variant> шетелдік серіктестермен өзара іс-қимыл
+<question> Қандай әрекеттер сыбайлас жемқорлыққа жатады?<variant> заңсыз сыйақы беру және алу<variant> стратегиялық бағдарламаларды әзірлеу<variant> заңнама нормаларының сақталуын бақылау<variant> қоғамдық тыңдауларды ұйымдастыру<variant> сайлауға қатысу
+<question> Сыбайлас жемқорлыққа қарсы іс-қимыл контекстінде қай билік деңгейі аталып өтпейді?<variant> халықаралық<variant> орталық<variant> өңірлік<variant> жергілікті<variant> барлығы аталған
+<question> Сыбайлас жемқорлыққа қарсы іс-қимылдың маңызды бөлігі не болып табылады?<variant> ашықтық тетіктерін енгізу<variant> саяси тұрақтылықты қамтамасыз ету<variant> сыртқы экономикалық қызметті реттеу<variant> әлеуметтік жәрдемақылар беру<variant> жұмыс орындарын құру
+<question> Сыбайлас жемқорлықтың алдын алуда негізгі тәсіл қайсысы болып табылады?<variant> сыбайлас жемқорлыққа қарсы сананы қалыптастыру<variant> қылмыстық жазаны қатаңдату<variant> мемлекеттік органдардың өкілеттіктерін шектеу<variant> ақпаратқа қолжетімділікті жабу<variant> сыртқы сауданы реттеу
+<question> Қазақстан Республикасының сыбайлас жемқорлыққа қарсы күрес саласындағы халықаралық міндеттемелері қандай рөл атқарады?<variant> ұлттық заңнаманың негізін қамтамасыз етеді<variant> екінші дәрежелі фактор болып табылады<variant> ұсынымдық сипатқа ие<variant> ішкі құқықтық актілермен ғана шектеледі<variant> маңызы жоқ
+<question> Заңда сыбайлас жемқорлықтың алдын алу бойынша қандай шаралар көзделген?<variant> сыбайлас жемқорлыққа қарсы оқыту, сыбайлас жемқорлық тәуекелдерін талдау<variant> тек мемлекеттік қызметшілердің қызметін бақылау<variant> жазаларды қатаңдату<variant> мемлекеттік мекемелер санын қысқарту<variant> лицензия беру рәсімдерін жеңілдету
+<question> Сыбайлас жемқорлықтың алдын алу шараларын кім әзірлеуге міндетті?<variant> барлық мемлекеттік органдар мен ұйымдар<variant> тек құқық қорғау органдары<variant> жеке компаниялар<variant> халықаралық институттар<variant> тек прокуратура
+<question> Сыбайлас жемқорлыққа қарсы мәдениеттің құрамдас бөлігі не болып табылады?<variant> сыбайлас жемқорлықты кез келген түрде қабылдамау<variant> салық төлеуден жалтару<variant> сыбайлас жемқорлардың жасырындылығын қолдау<variant> сыбайлас жемқорлық әрекеттерінің құпиялылығын сақтау<variant> табысты жасыру
+<question> Нормативтік актілерге сыбайлас жемқорлыққа қарсы сараптама жүргізу үшін қандай құралдар қолданылады?<variant> арнайы комиссиялар мен бағдарламалық қамтамасыз ету<variant> қызметтік жазбалар<variant> әлеуметтік сауалнамалар<variant> қоғамдық тыңдаулар<variant> коммерциялық ұйымдардың қорытындылары
+<question> Сыбайлас жемқорлық тәуекелдерін талдау дегеніміз не?<variant> сыбайлас жемқорлық көріністері үшін ықтимал жағдайларды анықтау<variant> қызметкерлердің моральдық жағдайын бағалау<variant> бюджет кірістерін арттыру мүмкіндіктерін зерттеу<variant> экономикалық болжамдарды тексеру<variant> халықаралық келісімдерді талдау
+<question> Сыбайлас жемқорлық құқық бұзушылықтары үшін қандай салдарлар туындайды?<variant> қылмыстық, әкімшілік және тәртіптік жауапкершілік<variant> тек тәртіптік шаралар<variant> тек қызметтен босату<variant> мемлекеттік қызметке қолжетімділікті шектеу<variant> қосымша санкцияларсыз айыппұл
+<question> Сыбайлас жемқорлық үшін жауапкершілікке тартудың негізі не болып табылады?<variant> құжаттармен немесе куәгерлердің айғақтарымен расталған фактілер<variant> дәлелсіз күдік<variant> азаматтың шағымының болуы<variant> тек құқық қорғау органдарының тексеруі<variant> еңбек шартының бұзылуы
+<question> Ұйымдағы сыбайлас жемқорлық әрекеттері үшін кім жауапты?<variant> сыбайлас жемқорлық құқық бұзушылық жасаған әрбір қызметкер<variant> тек басшы<variant> арнайы тағайындалған тұлғалар<variant> қаржы бөлімі<variant> техникалық персонал
+<question> Төмендегілердің қайсысы сыбайлас жемқорлық құқық бұзушылық болып табылады?<variant> заңсыз сыйақы алу<variant> қызметтік салғырттық<variant> құжаттарды рәсімдеу кезіндегі қателіктер<variant> еңбек тәртібін бұзу<variant> жұмыс уақытында жеке істермен айналысу
+<question>Сыбайлас жемқорлық туралы хабарлаған тұлғаларға қатысты қандай шаралар қабылданады?<variant> Қорғау мен құпиялылықты қамтамасыз ету<variant> Ақпаратты жариялағаны үшін жазалау<variant> Басқа лауазымға ауыстыру<variant> Мәжбүрлі түрде жұмыстан шығару<variant> Өтінішті қараудан бас тарту
+<question>Сыбайлас жемқорлықпен күресте қоғамға қандай рөл жүктеледі?<variant> Сыбайлас жемқорлыққа қарсы саясатты әзірлеуге және іске асыруға қатысу<variant> Мемлекеттік органдардың әрекеттерін бақылау<variant> Мемлекеттік органдарды толық бақылау<variant> Құқық қорғау органдарының жұмысын реттеу<variant> Сыбайлас жемқорлыққа қарсы бағдарламаларды қаржыландыру
+<question>Азаматтар сыбайлас жемқорлықпен күреске қалай қатыса алады?<variant> Қоғамдық бақылау, сараптама және сыбайлас жемқорлық туралы хабарлау арқылы<variant> Тек шағым беру арқылы<variant> Анонимді жарияланымдар арқылы<variant> Жаппай наразылық шараларын ұйымдастыру<variant> Жабық талқылауларға қатысу
+<question>Қоғамдық бақылаудың тиімділігін арттыруға не ықпал етеді?<variant> Ақпараттың ашықтығы мен қолжетімділігі<variant> Мемлекеттік органдар жұмысының құпиялылығы<variant> Мемлекеттік мекемелер санын арттыру<variant> Шағым беру құқығын шектеу<variant> ҮЕҰ санын азайту
+<question>Сыбайлас жемқорлықпен күреске қатысатын азаматтар мен ұйымдар қандай қолдау алуы тиіс?<variant> Құқықтық және ақпараттық қолдау<variant> Олардың қызметін қаржыландыру<variant> Салықтан босату<variant> Мемлекеттік органдар қызметін толық бақылау<variant> Мемлекеттік сатып алуларға қатысуда артықшылықтар
+<question>Сыбайлас жемқорлыққа қарсы іс-қимылға қандай ұйымдар тартылады?<variant> ҮЕҰ, азаматтық бірлестіктер және жеке компаниялар<variant> Тек құқық қорғау органдары<variant> Тек халықаралық ұйымдар<variant> Мемлекет құрған ұйымдар<variant> Тек кәсіподақтар
+<question>Мемлекеттік сатып алулардағы сыбайлас жемқорлықтың алдын алуға бағытталған шара қайсысы?<variant> Тендерлер туралы ашық ақпарат орналастыру<variant> Мердігерлер туралы ақпаратты жасыру<variant> Тендерсіз келісімшарт алуды жеңілдету<variant> Тапсырыстарды тікелей бөлу<variant> Өтінімдерді қарау мерзімін ұзарту
+<question>Сыбайлас жемқорлыққа қарсы саясаттың іске асырылуын қай орган бақылайды?<variant> Сыбайлас жемқорлыққа қарсы іс-қимыл агенттігі<variant> Қорғаныс министрлігі<variant> Экология министрлігі<variant> Президент Әкімшілігі<variant> Қоршаған ортаны қорғау мемлекеттік қызметі
+<question>Реформаларды жүргізу кезінде сыбайлас жемқорлық тәуекелдерін азайтуға қандай әрекеттер көмектеседі?<variant> Халықаралық ынтымақтастық аясында реформаларды қолдау<variant> Реформалар туралы ақпаратты жасыру<variant> Жеке сектордың өкілеттіктерін арттыру<variant> Қатысушылармен құпия консультациялар өткізу<variant> Реформаларды тек мемлекеттік органдармен қолдау
+<question>Мемлекеттік басқарудың ашықтығын арттыруға не көмектеседі?<variant> Мемлекеттік шығындар туралы ақпаратқа ашық қолжетімділік енгізу<variant> Қызмет туралы есептерді алып тастау<variant> Тендерлерді жариялауды шектеу<variant> Жеке келісімшарттарды арттыру<variant> Келісу рәсімдерін жеңілдету
+<question>Жеке сектордағы сыбайлас жемқорлықтың алдын алуға қандай шара ықпал етеді?<variant> Ашық есептілік және аудиторлық бақылау<variant> Монополияларды қолдау<variant> Салықтық бақылауды жеңілдету<variant> Контрагенттермен жабық кездесулерге рұқсат беру<variant> Ішкі есептілікті қысқарту
+<question>"Құқықтық сана" ұғымына не кіреді?<variant> Азаматтардың құқықтары мен міндеттері туралы хабардар болуы<variant> Мемлекеттің толық бақылауында болу<variant> Ақпаратқа қолжетімділікті шектеу<variant> Жеке сектордың рөлін арттыру<variant> Қоғамдық бақылауды жою
+<question>Азаматтық қоғамды сыбайлас жемқорлыққа қарсы қызметке тарту үшін қандай тәсіл қолданылады?<variant> Ақпараттық науқандар мен білім беру іс-шараларын өткізу<variant> Азаматтардың толық дербестігі<variant> Азаматтарды үдерістен шығару<variant> Халықаралық ұйымдардың қатысуын шектеу<variant> Сыбайлас жемқорлық туралы ақпаратты жабу
+<question>Құқықтық сананы арттыру үшін қандай фактор маңызды болып саналады?<variant> Азаматтардың құқықтары туралы ақпараттандырылуын арттыру<variant> Халықтың құқықтық сауаттылығын төмендету<variant> Қоғамдық талқылауларды шектеу<variant> Құқықтық бастамалар туралы ақпаратты жасыру<variant> Ағартушылық іс-шараларды алып тастау
+<question>Жастарды сыбайлас жемқорлыққа қарсы іс-шараларға тартудың негізгі коммуникация тәсілі қандай?<variant> Әлеуметтік желілер мен цифрлық платформаларды пайдалану<variant> Материалдарды тек қағаз түрінде жариялау<variant> Жастармен қарым-қатынасты шектеу<variant> Іс-шараларды тек мектептерде өткізу<variant> Интернет-ресурстарды алып тастау
+<question>Сыбайлас жемқорлыққа қарсы бағдарламаларға қандай азаматтар тобы тартылады?<variant> Халықтың барлық топтары<variant> Тек мемлекеттік қызметшілер<variant> Тек жеке сектор өкілдері<variant> Тек жастар<variant> Тек қарт адамдар
+<question>Төмендегі әрекеттердің қайсысы сыбайлас жемқорлыққа қарсы заңнаманы бұзу болып табылады?<variant> Лауазым алу мақсатында пара беру<variant> Белгіленген шектен төмен құндағы әріптеске сыйлық беру<variant> Жұмыс мәселелері бойынша кеңес беру<variant> Қайырымдылық ұйымына көмек көрсету<variant> Бұзушылықтар туралы хабарлау
+<question>Сыбайлас жемқорлықпен күрестегі негізгі орган қайсысы?<variant> Сыбайлас жемқорлыққа қарсы іс-қимыл агенттігі<variant> ҚР ІІМ<variant> Білім және ғылым министрлігі<variant> Президент Әкімшілігі<variant> Жоғарғы сот
+<question>Ірі көлемдегі пара үшін қандай жаза қарастырылған?<variant> Бас бостандығынан айыру<variant> Жазбаша ескерту<variant> Түзету жұмыстары<variant> Шартты жаза<variant> Лауазымын төмендету
+<question>Сыбайлас жемқорлыққа қарсы тиімді іс-қимыл үшін қандай қағида маңызды?<variant> Ашықтық және есептілік<variant> Құқықтық жүйенің жабықтығы<variant> Азаматтардың құқықтарын шектеу<variant> Сыбайлас жемқорлық істерін жасыру<variant> Тәуелсіз тергеулерді шектеу
+<question>Жергілікті деңгейде сыбайлас жемқорлықты азайтуға қандай шаралар ықпал етеді?<variant> Қоғамды бақылауға тарту<variant> Монополиялар көлемін арттыру<variant> Жергілікті органдардың құқықтарын шектеу<variant> Жергілікті ұйымдарды талқылаулардан шығару<variant> Бюрократиялық рәсімдер санын арттыру
+<question>Мемлекеттік басқаруда сыбайлас жемқорлықтың алдын алу үшін қай әдіс тиімді?<variant> Ашық деректер жүйесін және ашықтықты дамыту<variant> Ашық деректерді толық алып тастау<variant> Мемлекеттік органдарды бақылауды азайту<variant> Қоғамдық бақылауды жою<variant> Жабық келісімдерді арттыру
+<question>Мемлекеттік сатып алуда сыбайлас жемқорлықты азайтуға қандай шаралар ықпал етеді?<variant> Ашық және түсінікті тендерлік рәсімдерді әзірлеу<variant> Тендерсіз келісімшарттарды тікелей беру<variant> Өтінімдерді қарау уақытын арттыру<variant> Қолжетімділікті тек белгілі тұлғаларға ашу<variant> Тендерлік рәсімдерді толық жою
+<question>Мемлекеттік қызметтер көрсету саласында сыбайлас жемқорлықты төмендетуге не ықпал етеді?<variant> Электрондық мемлекеттік қызметтерге қолжетімділікті жеңілдету<variant> Электрондық қызметтерді жою<variant> Ұсынылатын қызметтер санын қысқарту<variant> Қызметтер туралы ақпаратты шектеу<variant> Мемлекеттік қызметтерді толық жою
+<question>Жергілікті жерлерде сыбайлас жемқорлықты жоюға қандай шаралар көмектеседі?<variant> Қоғаммен және жергілікті ҮЕҰ-мен ашық өзара әрекеттесу<variant> Шешімдерді жасыру<variant> Қоғамның қатысуын шектеу<variant> Бақылаусыз өкілеттіктерді арттыру<variant> Жергілікті билік органдарының қатысуын жою
+<question>Экономикадағы сыбайлас жемқорлық тәуекелдерін азайту үшін не маңызды?<variant> Бәсекелестікті және әділ нарықты күшейту<variant> Монополиялар мен ірі бизнесті қолдау<variant> Экономикалық деректерге қолжетімділікті шектеу<variant> Табыс туралы ақпаратты жасыру<variant> Шағын бизнесті мемлекеттік бағдарламалардан шығару
+<question>Халықтың құқықтық сауаттылығын арттыру үшін қандай тәсіл маңызды?<variant> Ашық дәрістер мен ағартушылық науқандар<variant> Білім беру іс-шараларын жою<variant> Тек мемлекеттік қызметшілерге арналған жабық семинарлар<variant> Қоғамдық талқылауларды шектеу<variant> Білім беру ресурстарынан интернетті алып тастау
+<question>Жастар арасында сыбайлас жемқорлыққа қарсы ақпаратты тарату үшін қандай әдістер қолданылады?<variant> Әлеуметтік желілер мен онлайн ресурстарды белсенді пайдалану<variant> Дәстүрлі БАҚ және баспа материалдары<variant> Ақпаратқа қолжетімділікті шектеу<variant> Іс-шараларды тек оқу орындарында өткізу<variant> Цифрлық медианы алып тастау
+<question>ҮЕҰ-ларды сыбайлас жемқорлыққа қарсы қызметке тартуға қандай фактор ықпал етеді?<variant> Мемлекеттік органдармен ашық серіктестік<variant> Олардың өкілеттіктерін шектеу<variant> Оларды қоғамдық бастамалардан шығару<variant> Ақпаратқа қолжетімділіктен бас тарту<variant> Олардың қызметін толық шектеу
+<question>Сыбайлас жемқорлыққа қарсы білім беруді жақсартуға қандай шаралар көмектеседі?<variant> Құқықтар мен міндеттер бойынша оқыту бағдарламаларын құру<variant> Халыққа арналған бағдарламалар санын азайту<variant> Білім беру ресурстарын шектеу<variant> Құқықтық нормалар туралы ақпаратты жасыру<variant> Тек жабық оқу іс-шараларын өткізу
+<question>Төмендегілердің қайсысы азаматтарға өз құқықтарын қорғауға және сыбайлас жемқорлыққа қарсы тұруға көмектеседі?<variant> Құқықтық кеңестер мен ресурстарға қолжетімділік<variant> Құқықтық рәсімдер туралы хабарсыздық<variant> Шағым беру мүмкіндігін жою<variant> Сыбайлас жемқорлық туралы ақпаратты шектеу<variant> Қоғамдық ұйымдардың рөлін азайту
+<question>Сыбайлас жемқорлыққа қарсы саясаттың қай қағидасы тәуекелдерді азайтуға көмектеседі?<variant> Мемлекеттік органдардың ашықтығы мен есептілігі<variant> Ақпаратқа қолжетімділікті шектеу<variant> Бақылаусыз өкілеттіктерді арттыру<variant> Сыбайлас жемқорлық тергеулерін жасыру<variant> Қоғамдық талқылауларды жою
+<question>Заңнамаға сәйкес қандай әрекеттер сыбайлас жемқорлық болып саналады?<variant> Мүдделер қақтығысы және жеке пайда алу<variant> Мемлекеттік қызметшілердің толық құпиялылығы<variant> Әлеуметтік іс-шараларға қатысу<variant> Қоғамдық ұйымдармен серіктестікке келісу<variant> Қызметтік ақпаратты беру
+<question>Ірі сыбайлас жемқорлық схемасына қатысқаны үшін қандай жаза қарастырылған?<variant> Бас бостандығынан айыру түріндегі қылмыстық жаза<variant> Әкімшілік айыппұл<variant> Шартты жаза<variant> Қызметте жоғарылату<variant> Лауазымын бір санатқа төмендету
+<question>Сыбайлас жемқорлыққа қарсы заңнаманың сақталуын бақылау үшін қандай әдістер қолданылады?<variant> Тұрақты және тәуелсіз тексерулер<variant> Тексеріссіз мерзімдерді ұзарту<variant> Бақылаудың толық болмауы<variant> Қоғамдық бақылауды шектеу<variant> Тек басшылардың тікелей бақылауы
+<question>Төмендегі шаралардың қайсысы мемлекеттік қызметшілердің жауапкершілігін арттыруға көмектеседі?<variant> Есептілікті арттыру және есептерді жариялау<variant> Олардың құқықтарын шектеу<variant> Қызметін қоғамнан жасыру<variant> Қоғамдық бақылаудан шығару<variant> Аудиторлық тексерулерден бас тарту
+<question>2022–2026 жылдарға арналған Қазақстанның сыбайлас жемқорлыққа қарсы саясаты тұжырымдамасының негізгі мақсаты қандай?<variant> Сыбайлас жемқорлық деңгейін төмендету және антикоррупциялық мәдениет қалыптастыру<variant> Мемлекеттік органдар арасындағы өзара әрекеттестікті күшейту<variant> Мемлекеттік бағдарламалар санын азайту<variant> Халықаралық келісімдердің ашықтығын қамтамасыз ету<variant> Мемлекеттік өкілеттіктерді арттыру
+<question>Сыбайлас жемқорлыққа қарсы саясат тұжырымдамасы неге бағытталған?<variant> Билік институттарына деген сенімді арттыру<variant> Мемлекеттік органдардың өкілеттіктерін арттыру<variant> Шетелдік инвесторларды тарту<variant> Халықаралық келісімдер жасау<variant> Шағын бизнесті қолдау
+<question>Сыбайлас жемқорлыққа қарсы саясат тұжырымдамасын іске асыру қай жылы аяқталады?<variant> 2026<variant> 2023<variant> 2024<variant> 2025<variant> 2027
+<question>Сыбайлас жемқорлыққа қарсы саясаттың негізгі қағидаты қандай?<variant> Ашықтық<variant> Құпиялылық<variant> Тәуелсіздік<variant> Интеграция<variant> Қаржылық қолдау
+<question>Қазақстанның сыбайлас жемқорлыққа қарсы саясатының негізінде не жатыр?<variant> Сыбайлас жемқорлыққа қарсы мәдениетті қалыптастыру<variant> Сыбайлас жемқорлық үшін жазаларды қатаңдату<variant> Мемлекеттік қызметшілердің жалақысын арттыру<variant> Халықаралық сарапшыларды тарту<variant> Ұлттық қауіпсіздікті нығайту
+<question>Сыбайлас жемқорлыққа қарсы саясаттың бағыттарының бірі қандай?<variant> Сыбайлас жемқорлыққа төзбеушілікті қалыптастыру<variant> Халықаралық бағдарламаларды дамыту<variant> Экономикалық реформаларды жүзеге асыру<variant> Мемлекеттік органдар бюджетін арттыру<variant> Жаңа министрліктер құру
+<question>Мемлекеттік қызметшілерді бақылауды жақсарту үшін қандай өзгерістер енгізілді?<variant> Жыл сайынғы табыстар мен шығыстар туралы есептер енгізілді<variant> Еңбек шарттарының мерзімі ұзартылды<variant> Есеп беру уақыты қысқартылды<variant> Міндетті біліктілікті арттыру енгізілді<variant> Жеңілдіктер мен субсидиялар қолдану
+<question>Мемлекеттік сатып алу саласында сыбайлас жемқорлықты азайту үшін қандай тәсіл қарастырылады?<variant> Қоғам тарапынан бақылауды күшейту<variant> Тендер рәсімдерін жеңілдету<variant> Әдеп кодексін әзірлеу<variant> Ірі жобалар бойынша тендерлерді жою<variant> Халықаралық кеңесшілерді енгізу
+<question>Тұжырымдамада қандай нәрсені енгізудің маңыздылығы атап өтіледі?<variant> Сыбайлас жемқорлық тәуекелдерін жүйелі талдау<variant> Білім беру саласындағы инновациялар<variant> Арнайы салық режимдері<variant> Бизнесті субсидиялау жүйесі<variant> Экология саласындағы бағдарламалар
+<question>Мемлекеттік қызметшілердің жауапкершілігін арттыру үшін қандай шара ұсынылады?<variant> Сыбайлас жемқорлық әрекеттері үшін қатаң жазалар енгізу<variant> Жалақыны арттыру<variant> Психометриялық тестілеу өткізу<variant> Сыбайлас жемқорлықтың алдын алғаны үшін сыйақы беру<variant> Келісімшарттық қызметке көшу
+<question>Білім беру жүйесіндегі сыбайлас жемқорлықты азайту үшін қандай шаралар ұсынылады?<variant> Басшылық кадрларды ашық тағайындау<variant> Мемлекеттік субсидияларды арттыру<variant> Оқу жүктемесін азайту<variant> Студенттер үшін жағдайды жақсарту<variant> Емтихан жүйесін жеңілдету
+<question>Қай салада мүдделер қақтығысын бақылауды күшейту ұсынылады?<variant> Құқық қорғау жүйесі<variant> Денсаулық сақтау<variant> Білім беру<variant> Ақпараттық технологиялар<variant> Туризм
+<question>Тұжырымдамада қай салада сыбайлас жемқорлықпен күресу қажеттігі атап өтіледі?<variant> Мемлекеттік сатып алулар<variant> Агроөнеркәсіптік сектор<variant> Көрші елдермен экономикалық қатынастар<variant> Әлеуметтік қолдау бағдарламалары<variant> Дипломатиялық сала
+<question>Денсаулық сақтау саласында сыбайлас жемқорлықты азайту үшін қандай тәсіл ұсынылады?<variant> Қоғамдық бақылау механизмін құру<variant> Саланы қаржыландыруды азайту<variant> Келісімшарттарды жою<variant> Жеке медициналық мекемелерді қолдау<variant> Лицензиялау рәсімдерін жеңілдету
+<question>Құқық қорғау органдарындағы сыбайлас жемқорлықпен күресу үшін қандай реформалар жоспарланған?<variant> Ішкі аудит енгізу<variant> Қызметкерлер санын арттыру<variant> Міндеттердің орындалуы туралы ашық есептер<variant> Заңнаманы қатаңдату<variant> Бюджеттік қаржыландыруды арттыру
+<question>Сыбайлас жемқорлыққа қарсы заңнаманың тиімділігін арттыру үшін қандай шаралар қарастырылған?<variant> Құқық қолдану органдары қызметкерлерін оқыту<variant> Заңнаманы жеңілдету<variant> Заңдарды жыл сайын түзету<variant> Жаңа құқық қорғау құрылымын құру<variant> Мемлекеттік қызметшілердің қаржылық тәуелсіздігін арттыру
+<question>Сыбайлас жемқорлыққа қарсы заңнамаға қандай өзгерістер енгізу жоспарлануда?<variant> Сыбайлас жемқорлық үшін жауапкершілікті қатаңдату<variant> Ескірген нормаларды толық жою<variant> Жаңа қылмыстық кодекс қабылдау<variant> Арнайы соттар құру<variant> Шағым беру рәсімін жеңілдету
+<question>Сыбайлас жемқорлық туралы хабарлаған азаматтарды қорғау үшін қандай шаралар ұсынылады?<variant> Анонимді шағым беру жүйесін енгізу<variant> Арнайы уәкілетті тұлғаларды тағайындау<variant> Сот шығындарын төлеу<variant> Ақшалай сыйақылар енгізу<variant> Деректердің құпиялылығын бақылауды күшейту
+<question>Тұжырымдама аясында құқық қолдану саласының қай аспектісін күшейту қажет?<variant> Сот процестерінің ашықтығы<variant> Соттар санын арттыру<variant> Талап қою рәсімін жеңілдету<variant> Шағымдану құқықтарын шектеу<variant> Жаңа мемлекеттік органдар құру
+<question>Сот жүйесін жетілдіру үшін қандай қадам ұсынылады?<variant> Судьяларды тағайындау кезінде ашықтықты арттыру<variant> Судьяларға қойылатын талаптарды төмендету<variant> Кейбір соттарды жабу<variant> Судьяларды қаржыландыруды арттыру<variant> Судьялар үшін келісімшарттық жүйе енгізу
+<question>Сыбайлас жемқорлыққа қарсы саясат тұжырымдамасы нені дамытуға бағытталған?<variant> Ашық басқару жүйесін<variant> Күшті мемлекеттік құрылымдарды<variant> Азаматтарды бақылауды күшейтуді<variant> Жаңа салықтарды енгізуді<variant> Сыртқы саясатты либерализациялауды
+<question>Тұжырымдаманың негізінде қандай қағида жатыр?<variant> Адалдық пен парасаттылық<variant> Әлеуметтік бағыттылық<variant> Жеке жауапкершілік<variant> Сыртқы факторлардан толық тәуелсіздік<variant> Мемлекет тарапынан қатаң бақылау
+<question>Тұжырымдама нені қолдаудың қажеттілігін атап көрсетеді?<variant> Адал бизнесті<variant> Негізгі секторларда монополияларды<variant> Мемлекеттік органдар жұмысының құпиялылығын<variant> БАҚ-ты тікелей мемлекеттік бақылауды<variant> Әлеуметтік қорғау бағдарламаларын
+<question>Сыбайлас жемқорлыққа қарсы саясат мақсатында қандай бағытқа ерекше көңіл бөлінеді?<variant> Мемлекеттік аппаратты оңтайландыру<variant> Жаңа министрліктер құру<variant> Бизнеске салық жүктемесін арттыру<variant> Мемлекеттік кәсіпорындарды жабу<variant> Экспортты ынталандыру
+<question>Сыбайлас жемқорлыққа қарсы саясат тұжырымдамасында нені енгізу қажеттігі айтылған?<variant> Сыбайлас жемқорлық тәуекелдерін рейтингтеу жүйесін<variant> Мемлекеттік қызметшілерге бонустар<variant> Мемлекеттік ғимараттардың қауіпсіздігін арттыру<variant> Лицензиялау рәсімдерін жеңілдету<variant> Салық салудың жаңа түрлері
+<question>Реформа аясында мемлекеттік сатып алуларға бақылауды күшейтудің мақсаты қандай?<variant> Сыбайлас жемқорлық тәуекелдерін азайту<variant> Сатып алуларды қаржыландыруды арттыру<variant> Шетелдік мамандарды тарту<variant> Мемлекеттік шығындарды қысқарту<variant> Сатып алу рәсімдерін жеңілдету
+<question>Денсаулық сақтау жүйесінде сыбайлас жемқорлыққа қарсы қандай шара ұсынылған?<variant> Қаржыландыруды ашық бөлу<variant> Жаңа медициналық орталықтар ашу<variant> Медициналық қызметкерлердің жалақысын арттыру<variant> Шетелдік дәрігерлерді тарту<variant> Лицензиялау жүйесін жеңілдету
+<question>Құқық қорғау органдарында сыбайлас жемқорлықты азайту үшін не жоспарлануда?<variant> Қызметкерлерді ротациялау жүйесін енгізу<variant> Зейнет жасын арттыру<variant> Құқық қорғау органдарының санын қысқарту<variant> Жаңа бақылау органдарын құру<variant> Жұмысқа қабылдау рәсімін жеңілдету
+<question>Сыбайлас жемқорлыққа қарсы заңнаманы жетілдіру бойынша қандай ұсыныс бар?<variant> Қоғамның бақылаудағы рөлін күшейту<variant> Анонимді есептілік енгізу<variant> Антикоррупциялық нормаларды жыл сайын жаңарту<variant> Сыртқы мониторингті тоқтату<variant> Құқық қорғау органдарын қаржыландыруды арттыру
+<question>Сыбайлас жемқорлық туралы хабарлаған тұлғаларды қорғауға бағытталған қандай ұсыныс бар?<variant> Сыйақы жүйесін енгізу<variant> Жұмысқа орналасуда жеңілдіктер беру<variant> Куәгерлерді қорғауды қамтамасыз ету<variant> Құқық қорғау қызметкерлерінің жалақысын арттыру<variant> Қосымша әлеуметтік бағдарламалар әзірлеу
+<question>Сыбайлас жемқорлық құқық бұзушылығы үшін қылмыстық жауапкершіліктен босату мүмкін бе?<variant> Иә, алғаш рет жасалса, мәні аз болса және бұрын заңды әрекеттер үшін болса<variant> Иә, егер мемлекеттік қызметте туыстары жұмыс істесе<variant> Иә, бұл мемлекеттік қызметшілердің әл-ауқатын арттырудың негізі<variant> Иә, егер мұндай сыйақы басшылықпен келісілсе<variant> Иә, Қазақстанда бұл бойынша ешқандай шектеулер жоқ
+<question>Неке қиюдың міндетті шарты қандай?<variant> Ер адам мен әйелдің арасында<variant> Әрекетке қабілетсіз тұлғалар арасында<variant> Туыстық қатынастағы адамдар арасында<variant> Он төрт жасқа толмағандар арасында<variant> Бір жынысты тұлғалар арасында
+<question>Қазақстандағы неке жасы<variant> 18 жас<variant> 21 жас<variant> 17 жас<variant> 15 жас<variant> 12 жас
+<question>Неке жасы ең көп қанша жылға төмендетілуі мүмкін?<variant> 2 жыл<variant> 3 жыл<variant> 5 жыл<variant> 6 жыл<variant> Ешқандай жағдайда төмендетілмейді
+<question>Әкімшілік құқық бұзушылық пен қылмыстық құқық бұзушылықтың айырмашылығы неде?<variant> Заңмен қорғалатын мүдделерге келтірілген зиян дәрежесінде<variant> Құқық бұзушылық объектісінде<variant> Айырмашылығы жоқ<variant> Формалды жауапкершілікте<variant> Ашықтығында
+<question>Жұмысқа орналасу кезінде сынақ мерзімі заң бойынша төлене ме?<variant> Иә, толық көлемде<variant> Иә, жалақының 50% мөлшерінде<variant> Жоқ, бұл еңбек төленбейді<variant> Тек кәмелетке толмағандарға
+<question>Жалпы құқықтық жауапкершілік жасы қандай?<variant> 16 жас<variant> 18 жас<variant> 14 жас<variant> 12 жас<variant> 20 жас
+<question>Ұрлық, кісі өлтіру, зорлау, терроризм актісі туралы жалған хабарлау үшін қылмыстық жауапкершілік қай жастан бастап қарастырылған?<variant> 14 жас<variant> 16 жас<variant> 18 жас<variant> 12 жас<variant> 20 жас
+<question>Кәмелетке толмағандарды қылмыстық әрекетке тартқаны үшін жауапкершілік қай жастан басталады?<variant> 18 жас<variant> 14 жас<variant> 12 жас<variant> 20 жас<variant> 16 жас
+<question>Құқыққа тән емес белгі қайсысы?<variant> Еркіндік<variant> Заңдылық<variant> Жалпыға міндеттілік<variant> Легитимділік<variant> Мәжбүрлеу аппаратымен қамтамасыз етілуі
+<question>Төмендегілердің қайсысы «құқық» емес, «бостандық» болып табылады?<variant> Дін таңдау<variant> Сайлауға белсенді немесе пассивті қатысу<variant> Құқық бұзушылық үшін жауапкершілік<variant> Еңбек қызметімен айналысу<variant> Тегін орта білім алу
+<question>Мемлекеттің негізгі заңы:<variant> Конституция<variant> Сыбайлас жемқорлыққа қарсы заң<variant> Қылмыстық кодекс<variant> Еуропалық энергетикалық хартия<variant> Нормативтік-құқықтық актілер туралы конституциялық заң
+<question>Мемлекеттік құрылымның маңызды мәселелері бойынша азаматтардың пікірі қандай түрде жүргізіледі?<variant> Референдум<variant> Сауалнама<variant> Сұхбат<variant> Жүргізілмейді<variant> Салықтық бақылау
+<question>Алдау немесе сенімді теріс пайдалану арқылы бөтен мүлікті немесе оған құқықты алу қандай жауапкершілікті көздейді?<variant> Қылмыстық жауапкершілік<variant> Әкімшілік жауапкершілік<variant> Азаматтық-құқықтық жауапкершілік<variant> Тәртіптік жауапкершілік<variant> Мүлікті ерікті түрде беруіне байланысты жауапкершіліктен босату
+<question>Қазақстандағы конституциялық бақылаудың жоғары органы<variant> Конституциялық Сот<variant> Конституциялық Кеңес<variant> Парламент<variant> Президент<variant> Ұлттық қауіпсіздік комитеті
+<question>Жоғары өкілді орган болып табылады<variant> Парламент<variant> Конституциялық Сот<variant> Конституциялық Кеңес<variant> Президент<variant> Ұлттық қауіпсіздік комитеті
+<question>Конституцияның сақталуының кепілі кім?<variant> Президент<variant> Парламент<variant> Прокуратура<variant> Конституциялық Кеңес<variant> Ұлттық қауіпсіздік комитеті
+<question>Мүліктік және мүліктік емес қатынастар бойынша сотқа берілетін өтініш қалай аталады?<variant> Талап арыз<variant> Қызметтік жазба<variant> Шағым<variant> Талап<variant> Донос
+<question>Сатып алу-сату мәмілесінің жасалғанын растайтын құжат<variant> Фискалдық чек<variant> Декларация<variant> Қызметтік жазба<variant> Атқару парағы<variant> Сыйға тарту шарты
+<question>Азаматтық сот өндірісінде талап қоятын тарап қалай аталады?<variant> Талапкер<variant> Жауапкер<variant> Куә<variant> Жәбірленуші<variant> Айыпталушы
+<question>Азаматтық сот өндірісінде талап қойылған тарап қалай аталады?<variant> Жауапкер<variant> Талапкер<variant> Куә<variant> Жәбірленуші<variant> Айыпталушы
+<question>Қылмыстық құқық бұзушылық нәтижесінде зиян шеккен тарап<variant> Жәбірленуші<variant> Талапкер<variant> Жауапкер<variant> Куә<variant> Айыпталушы
+<question>Жалған айғақ бергені үшін кім қылмыстық жауапкершілікке тартылмайды?<variant> Айыпталушы<variant> Жәбірленуші<variant> Сарапшы<variant> Мамандар<variant> Куә
+<question>Күдіктіге айыптау қанша уақыт ішінде тағылуы тиіс?<variant> 72 сағат<variant> 48 сағат<variant> 24 сағат<variant> 3 сағат<variant> 18 сағат
+<question>Қазақстандағы басқару нысаны<variant> Президенттік республика<variant> Парламенттік республика<variant> Конституциялық монархия<variant> Абсолюттік монархия<variant> Президенттік монархия
+<question>Өсиетхаттарды тіркеу, жылжымайтын мүлікті сатып алу-сату сияқты әрекеттерді тіркейтін тәуелсіз, өзін-өзі қаржыландыратын орган<variant> Нотариат<variant> Адвокатура<variant> Прокуратура<variant> Әділет органдары<variant> Полиция
+<question>Сот ісін жүргізу барысында азаматтардың құқықтарын қорғауды мақсат ететін тәуелсіз, өзін-өзі қаржыландыратын орган<variant> Нотариат<variant> Адвокатура<variant> Прокуратура<variant> Әділет органдары<variant> Сот
+<question>Судья шешім қабылдау кезінде заңмен қатар нені басшылыққа алады?<variant> Ішкі сенімін<variant> Айналасындағылардың пікірін<variant> Бұрын қабылданған шешімді<variant> Көңіл күйін<variant> Саяси дұрыстықты
+<question>«Медиация» дегеніміз не?<variant> Сотқа жүгінбей татуласу<variant> Құқық бұзушылық үшін жауапкершілік нысаны<variant> Тұтынушылардың құқықтарын қорғау жүйесі<variant> Неке жасын төмендету<variant> Жауапкершіліктен босату
+<question>Жауапкершілікті жеңілдететін мән-жай болып табылмайтынын көрсетіңіз:<variant> Алкогольдік, есірткілік немесе уытқұмарлық мас күйі<variant> Аса қажеттілік<variant> Қажетті қорғаныс<variant> Бұйрықты орындау<variant> Жәбірленушіге көмек көрсету
+<question>Төмендегілердің қайсысы табиғи монополия болып табылмайды?<variant> «Алуа Строй» құрылыс компаниясы<variant> «КөкшетауЭлектроСеть» компаниясы<variant> «Су арнасы» су жеткізу компаниясы<variant> «Көкшетау жылу» жылу беру компаниясы<variant> «Қазақстан темір жолы» компаниясы
+<question>Салықтардың міндетті төлемдерден айырмашылығы неде?<variant> Тұрақтылығында<variant> Уақытша болуында<variant> Белгісіздігінде<variant> Төлем мөлшерінің нақтылығында<variant> Айырмашылығы жоқ
+<question>Республикалық басқару нысанының монархиядан айырмашылығы неде?<variant> Жоғары мемлекеттік органдар сайлау арқылы қалыптасады және халыққа тәуелді<variant> Жоғары орган парламент пен монархтан тұрады<variant> Жоғары орган диктатор түрінде болады және халыққа тәуелсіз<variant> Формалды түрде сайланады, бірақ іс жүзінде бір партия үстемдік етеді<variant> Мемлекет басшысы мұрагерлік тәртіппен тағайындалады
+<question>Қазіргі заманғы мемлекетінің экономикалық функциясы қандай?<variant> Экономикалық даму стратегиясын әзірлеу, тұрақты экономикалық өсуді қамтамасыз ету, тиімді экономикалық құрылымдарды қалыптастыру, бірыңғай экономикалық кеңістік құру, бәсекелестікті және экономикалық еркіндікті қолдау<variant> Құқық тәртібін қорғау және құқық бұзушыларды жазалау<variant> Салықтар мен міндетті төлемдерді жинау<variant> Білім, ғылым және мәдениетті басқару<variant> Адамның лайықты өмір сүруі мен еркін дамуына жағдай жасау
+<question>Қазақстан Республикасында атқарушы билікке қандай органдар жатады?<variant> Үкімет<variant> Прокуратура<variant> Соттар<variant> Парламент<variant> Конституциялық Сот
+<question>Федеративтік мемлекеттік құрылымның белгілерін атаңыз:<variant> Заңды түрде анықталған дербестігі бар мемлекеттік құрылымдардың одақтық бірлестігі<variant> Саяси, әскери, экономикалық мақсаттарға жету үшін құрылған уақытша мемлекеттер одағы, бірыңғай мемлекеттік аппарат пен заңнама жүйесі жоқ<variant> Тек әскери мақсаттарға арналған мемлекеттер одағы<variant> Тек әкімшілік-аумақтық бөлініспен сипатталады<variant> Біртұтас бөлінбейтін мемлекет, онда бірыңғай жоғары органдар мен заңнама жүйесі бар
+<question>Қазақстан Республикасында сот төрелігін қандай органдар жүзеге асырады?<variant> Жоғарғы Сот және жергілікті соттар<variant> Сыбайлас жемқорлыққа қарсы қызмет<variant> Арнайы және төтенше соттар<variant> Төрелік соттар<variant> Прокуратура
+<question>Қандай мемлекеттік құрылым нысанына біртұтас заңнама, қаржы, салық, несие жүйесі, бір конституция және орталықтандырылған басқару тән?<variant> Унитарлық<variant> Автономия<variant> Тәуелсіз мемлекеттер достастығы<variant> Конфедерация<variant> Федерация
+<question>Қазақстан Республикасы басқару нысаны бойынша қандай мемлекет?<variant> Президенттік<variant> Аралас<variant> Парламенттік республика<variant> Республика<variant> Монархия
+<question>Саяси режим дегеніміз не?<variant> Мемлекеттік билікті жүзеге асырудың негізгі әдістері мен құралдары<variant> Мемлекеттің заңдарды орындау және басқару мәселелерін шешу қызметі<variant> Мемлекеттің функцияларын жүзеге асыру қызметі<variant> Конституциямен бекітілген әкімшілік-аумақтық ұйымдасу<variant> Жоғары мемлекеттік органдарды ұйымдастыру тәсілі
+<question>Авторитарлық режим тоталитарлықтан несімен ерекшеленеді?<variant> Билік диктатор немесе хунта қолында болып, өз үстемдігін сақтау үшін жүйелі зорлық-зомбылық қолданады<variant> Бұл режимде келісім, ымыра, құқықтар мен бостандықтар қамтамасыз етіледі<variant> Халық өкілдері арқылы билік жүзеге асырылады<variant> Демагогия, ұлтшылдық және шовинизмнің күшеюімен сипатталады<variant> Бір идеология мен бір партияның үстемдігі, мемлекеттік және партиялық аппараттың бірігуі тән
+<question>Прокуратура мемлекеттік орган ретінде қандай қызмет атқарады?<variant> Заңдардың орындалуына жалпы қадағалау жүргізеді<variant> Мемлекеттік шекараны қорғайды<variant> Қоғамдық тәртіпті сақтайды<variant> Заңдар мен нормативтік актілер шығарады<variant> Шешімдер мен үкімдер шығарады
+<question>Мемлекеттің әлеуметтік-экономикалық саясатының негізгі бағыттарын әзірлейтін және оны жүзеге асыратын орган қайсы?<variant> Үкімет<variant> Ұлттық қауіпсіздік комитеті<variant> Қаржы министрлігі<variant> Конституциялық Кеңес<variant> Парламент
+<question>Қай ішкі функция тек қана қанаушы мемлекетке тән?<variant> Қанаушы таптардың үстемдігін қамтамасыз ету<variant> Әлеуметтік функция<variant> Конституциялық құрылысты қорғау және құқықтық тәртіпті қамтамасыз ету<variant> Деидеологизация функциясы<variant> Шаруашылық-ұйымдастырушылық функция
+<question>Мемлекеттің мемлекеттікке дейінгі қоғамдық ұйымнан айырмашылық белгілерін көрсетіңіз<variant> Саяси (қоғамдық) билік, салық жинау, аумақ, егемендік, құқықтық нормалар<variant> Аумақ, мемлекет басшысы, халық, әскер, шамандар, құдайлар, пара<variant> Ұлттық валюта, армия<variant> Аумақ, халық, армия<variant> Астана, ту, елтаңба, әнұран
+<question>Зорлық теориясы бойынша мемлекеттің пайда болу себептері қандай?<variant> Бір тайпалардың екіншілерін жаулап алуы және олардың үстемдік орнатуы<variant> Адамдардың мемлекет құру үшін ерікті келісім жасауы<variant> Климаттың өзгеруі және өндіріс құралдарының дамуы<variant> Таптардың пайда болуы және олардың күресі<variant> Ақша, қалалар мен қолөнердің пайда болуы
+<question>Келесі анықтама қай ұғымға сәйкес келеді: «мемлекеттік аппараттың билік өкілеттіктері бар және оларды жүзеге асыруы мемлекет күшімен қамтамасыз етілетін құрылымдық элементі»?<variant> Мемлекеттік орган<variant> Азаматтық қоғам ұйымының нысаны<variant> Партиялық жүйе<variant> Саяси өмірді ұйымдастыру нысаны<variant> Акционерлік қоғам
+<question>Қай мемлекеттік құрылым нысанына белгілі бір мақсаттарға жету үшін мемлекеттердің уақытша одағы тән?<variant> Конфедерация<variant> Автономия<variant> Унитарлық мемлекет<variant> Тәуелсіз мемлекеттер достастығы<variant> Федерация
+<question>Көпұлтты унитарлық мемлекет қайсысы?<variant> Қазақстан<variant> АҚШ<variant> Ресей<variant> Германия (ФРГ)<variant> БАӘ
+<question>Қандай саяси режимде оппозициялық партияларға тыйым салынады, бір идеология үстем болады, демократиялық құқықтар мен бостандықтар болмайды, заңсыздық пен террор үстемдік етеді?<variant> Тоталитарлық<variant> Либералдық<variant> Демократиялық<variant> Авторитарлық<variant> Либералдық-демократиялық
+<question>Құқық дегеніміз не?<variant> Мемлекет белгілеген және қорғайтын жалпыға міндетті мінез-құлық ережелерінің жүйесі<variant> Адамдардың мінез-құлқындағы әдеттер мен дағдылар<variant> Діни идеялар мен моральдық қағидалар<variant> Қоғам мүшелерінің ұстануға тиіс моральдық нормалары<variant> Қоғамдық пікірмен қамтамасыз етілетін кеңестер мен ұсыныстар
+<question>Адамды ең жоғары құндылық ретінде тану, оның құқықтары мен бостандықтарын қамтамасыз ету қағидасы қалай аталады?<variant> Құқықтағы гуманизм<variant> Заңдылық<variant> Еркіндік<variant> Әділеттілік<variant> Теңдік
+<question>«Тек заңда тікелей рұқсат етілген нәрсе ғана рұқсат» қағидасы кімдерге арналған?<variant> Мемлекеттік билік органдары мен лауазымды тұлғаларға<variant> Халықаралық ұйымдарға<variant> Кейбір тұлғаларға<variant> Кәмелетке толғандарға<variant> Жеке меншік заңды тұлғаларға
+<question>«Заңмен тыйым салынбағанның бәріне рұқсат» қағидасы кімдерге арналған?<variant> Жеке және заңды тұлғаларға, нарықтық және азаматтық-құқықтық қатынастар субъектілеріне<variant> Лауазымды тұлғаларға<variant> Халықаралық үкіметтік емес ұйымдарға<variant> Кәмелетке толғандарға<variant> Мемлекеттік органдарға
+<question>Құқыққа қайшы заңның негізгі белгісін атаңыз:<variant> Адамгершілікке қайшы келуі<variant> Еркіндіктің жалпы өлшемін құқықтық түрде бекіту<variant> Формальды құқықтық теңдік қағидасы<variant> Теңестіру қағидасы<variant> Көпшілік тарапынан қолдау табуы
+<question>Қоғамның саяси жүйесіндегі мемлекеттің орны:<variant> Мемлекет саяси жүйеде шешуші рөл атқарады<variant> Мемлекет партиялармен, қоғамдық ұйымдармен тең серіктес<variant> Мемлекет саяси жүйеге араласпайды<variant> Мемлекет саяси жүйеге әсер етпейді<variant> Мемлекет екінші дәрежелі орын алады
+<question>Мемлекеттік аппарат құрамына не кіреді?<variant> Өкілді органдар, атқарушы органдар, сот жүйесі<variant> Отбасы, еңбек ұжымдары<variant> Діни органдар<variant> Қоғамдық ұйымдар<variant> Саяси партиялар мен кәсіподақтар
+<question>Қазақстан Конституциясына сәйкес азаматтардың теңдігі неде көрінеді?<variant> Заң мен сот алдында теңдік<variant> Діни теңдік<variant> Рухани теңдік<variant> Табиғи қабілеттердің бірдейлігі<variant> Материалдық теңдік
+<question>Легитимділік нені білдіреді?<variant> Нормативтік актінің тиісті органмен белгіленген тәртіпте қабылдануы<variant> Барлығының заң мен сот алдында теңдігі<variant> Соттардың тәуелсіздігі<variant> Партиялық бағыттың басымдығы<variant> Президенттің бақылаусыз әрекеті
+<question>Билік нұсқаулары, тыйымдар мен міндеттерге негізделген құқықтық реттеу әдісі:<variant> Императивтік<variant> Ұсынымдық<variant> Формальды<variant> Ынталандырушы<variant> Диспозитивтік
+<question>Құқық нормасын қамтитын және қоғамдық қатынастарды реттеуге бағытталған ресми құжат қалай аталады?<variant> Нормативтік акт<variant> Құқық қолдану актісі<variant> Заңдық акт<variant> Нормативтік шарт<variant> Құқықтық прецедент
+<question>Заң шығарушы орган немесе референдум арқылы қабылданатын, жоғары заңды күші бар нормативтік акт:<variant> Заң<variant> Қаулы<variant> Ведомстволық акт<variant> Нормативтік шарт<variant> Заңға тәуелді акт
+<question>Құқық нормасының құрылымында құқықтар мен міндеттердің пайда болу шарттарын көрсететін элемент:<variant> Гипотеза<variant> Диспозиция<variant> Санкция<variant> Құқық институты<variant> Заң бабы
+<question>Адам өз әрекеттеріне есеп бере алмайтын жағдай қалай аталады?<variant> Есі дұрыс еместік<variant> Ішінара әрекет қабілетсіздік<variant> Әрекет қабілетсіздік<variant> Әрекет қабілеттілік<variant> Құқық қабілеттілік
+<question>Адамның өмірін, қадір-қасиетін және қоғам өмірінің барлық салаларындағы еркіндігін қамтамасыз ететін табиғи мүмкіндіктер:<variant> Адам құқықтары<variant> Адам міндеттері<variant> Азаматтың міндеттері<variant> Құқықтық қатынас субъектісі<variant> Азамат құқықтары
+<question>Заңдылық ұғымының мәні неде?<variant> Құқықтық нормаларды дәл және бұлжытпай орындау талабы<variant> Барлық азаматтардың тең құқықтық мәртебесі<variant> Кінәліні жазалау<variant> Сот арқылы құқықтарды қорғау кепілдігі<variant> Адам қадір-қасиетін құрметтеу
+<question>Құқық нормалары құқық салаларына қарай қалай жіктеледі?<variant> Азаматтық-құқықтық, қылмыстық-құқықтық және т.б.<variant> Заңдар, заңға тәуелді актілер және делегирленген нормалар<variant> Реттеуші және қорғаушы нормалар<variant> Бланкеттік және сілтемелік нормалар<variant> Жалпы және арнайы нормалар
+<question>Құқық нормалары әрекет ету уақытына қарай қалай бөлінеді?<variant> Тұрақты және уақытша<variant> Республикалық және жергілікті<variant> Жалпы және арнайы<variant> Экологиялық, кәсіпкерлік, салықтық құқық нормалары<variant> Императивтік және диспозитивтік
+<question>Заңға тәуелді нормативтік акт дегеніміз не?<variant> Заң негізінде, оны орындау үшін шығарылатын және нақтылайтын құқықтық ережелер<variant> Адамгершілік құндылықтарға қатысты қатынастарды реттейтін ережелер<variant> Табиғат пен технологиялық процестерге қатысты ережелер<variant> Діни қатынастарды реттейтін нормалар<variant> Қоғамдық ұйымдардағы қатынастарды реттейтін ережелер
+<question>Құқық бұзушылықтың объективтік жағы дегеніміз не?<variant> Әрекет, оның сыртқы көрінісі, зиянды салдар және себептік байланыс<variant> Құқық бұзушылық бағытталған объект<variant> Дұрыс жауап жоқ<variant> Құқық бұзушы тұлға немесе ұйым<variant> Кінә және себеп
+<question>Қоғамдық қатынастарды реттейтін мемлекеттік реттеуші қайсы?<variant> Құқық<variant> Техникалық нормалар<variant> Корпоративтік нормалар<variant> Дін<variant> Мораль
+<question>Мемлекеттік міндеттерді орындайтын және билік өкілеттіктері бар ұйым немесе мекеме:<variant> Мемлекеттік орган<variant> Сот<variant> Билікті бөлу<variant> Мемлекеттік билік<variant> Мемлекет
+<question>Құқық бұзушылық жасаған тұлғаға заңда көзделген мемлекеттік мәжбүрлеу шараларын қолдану:<variant> Құқықтық жауапкершілік<variant> Жаза<variant> Кінә<variant> Айып<variant> Құқықты түсіндіру
+<question>Қай жауап логикалық қатарды бұзады: құқықтық қатынастар салалық белгі бойынша қалай бөлінеді?<variant> Күрделі<variant> Еңбек<variant> Азаматтық-құқықтық<variant> Әкімшілік-құқықтық<variant> Конституциялық-құқықтық
+<question>Құқық шығармашылық процесінің қай кезеңінде заң жобасы жетілдіріліп, кемшіліктері мен дәлсіздіктері жойылады?<variant> Заң жобасын талқылау<variant> Дұрыс жауап жоқ<variant> Заң шығару бастамасын енгізу<variant> Заңды жариялау<variant> Заңды қабылдау
+<question>Жоғары мемлекеттік билік белгілі бір мерзімге сайланатын орган арқылы жүзеге асырылатын басқару нысаны:<variant> Республика<variant> Дұрыс жауап жоқ<variant> Империя<variant> Абсолюттік монархия<variant> Конституциялық монархия
+<question>Төмендегілердің қайсысы құқықты қолдану актілеріне жатады?<variant> Жұмысқа қабылдау туралы бұйрық, нақты іс бойынша сот шешімі<variant> Ешқайсысы жатпайды<variant> Барлығы жатады<variant> Көлікте жүру ережелері<variant> ҚР Конституциясы, кодекстер
+<question>Қазақстан Республикасында құқықтың негізгі қайнар көзі қандай?<variant> Нормативтік-құқықтық акт<variant> Сот прецеденті<variant> Мононормалар<variant> Нормативтік шарт<variant> Құқықтық әдет-ғұрып
+<question>Құқық бұзушылық құрамына қандай элементтер кіреді?<variant> Субъект, объект, субъективтік жағы, объективтік жағы<variant> Қылмыс, теріс қылық<variant> Объективтік жағы, объект<variant> Субъективтік жағы, объект<variant> Субъект, объект, мазмұн
+<question>Құқық бұзушылықтың заңдық құрамы дегеніміз не?<variant> Заңда көзделген салдардың туындауы үшін қажетті заңды фактілер жиынтығы<variant> Заңнамалық актілер жүйесі<variant> Заңды жауапкершілікті жүктеу үшін қажетті белгілер жүйесі<variant> Құқықтық нормалар жиынтығы<variant> Құқық бұзушылық элементтері мен олардың байланысы
+<question>Қылмыс құрамының субъективтік жағы нені қамтиды?<variant> Ішкі белгілер жиынтығы: мотив, мақсат, кінә, әрекетке қатынас<variant> Субъективтік құқықтар мен заңды міндеттер<variant> Есі дұрыс, жасқа толған тұлға<variant> Сыртқы белгілер: әрекет, зиян, себептік байланыс<variant> Қылмыс бағытталған объект
+<question>Құқыққа қайшы әрекет дегеніміз не?<variant> Заңмен тыйым салынған әрекеттерді жасау немесе міндеттерді орындамау<variant> Барлығы дұрыс<variant> Ішкі белгілер жиынтығы<variant> Құқық бұзушылықтың алдын алу шаралары<variant> Құқық бұзушылықты тоқтату шаралары
+<question>Жеке тұлғалардың толық әрекет қабілеттілігі қашан пайда болады?<variant> 18 жасқа толғанда<variant> Туған сәттен бастап<variant> Құқық бұзушылық жасаған сәттен<variant> Мектеп бітіргеннен кейін<variant> Өтініш берген сәттен
+<question>Құқықтық мемлекет белгісі ретінде заңның үстемдігі нені білдіреді?<variant> Барлық нормативтік актілер заңға негізделіп, оған қайшы келмеуі тиіс<variant> Азаматтардың заң алдында теңдігі<variant> Мемлекет пен тұлғаның өзара жауапкершілігі<variant> Заң – жоғары заңды күші бар акт<variant> Барлық тұлғалардың заңға бағынуы
+<question>Құқықтық мәдениет дегеніміз не?<variant> Құқықты білу, түсіну және соған сәйкес әрекет ету<variant> Мемлекеттік-құқықтық құбылыстарды қабылдау<variant> Құқық туралы білім<variant> Мемлекеттік органдар мен қоғамның құқықтық сананы қалыптастыру қызметі<variant> Құқыққа қатысты көзқарастар мен сезімдер жиынтығы
+<question>Қылмыс пен құқық бұзушылықтың айырмашылығы неде?<variant> Қылмыс – қоғамға қауіпті және үлкен зиян келтіретін құқыққа қайшы әрекет<variant> Әскери және еңбек тәртібін бұзу<variant> Қоғамға қауіпті емес құқық бұзушылық<variant> Қызметтік немесе оқу тәртібін бұзу<variant> Құқық бұзушылық құрамының элементтері
+<question>Мемлекеттік биліктің аумақтық ұйымдастырылуы, оның бөліктерімен арақатынасы қалай аталады?<variant> Мемлекеттік құрылым нысаны<variant> Мемлекет типі<variant> Мемлекет механизмі<variant> Мемлекет нысаны<variant> Басқару нысаны
+<question>Қазақстанның құқықтық жүйесі қай құқықтық отбасыға жатады?<variant> Романо-германдық<variant> Әдет-ғұрып құқығы<variant> Дұрыс жауап жоқ<variant> Діни<variant> Англосаксондық
+<question>Құқық шығармашылық нәтижесінде пайда болатын құқық қайнар көзі қайсы?<variant> Нормативтік-құқықтық акт<variant> Сот прецеденті<variant> Құқықтық доктрина<variant> Құқықтық әдет-ғұрып<variant> Дұрыс жауап жоқ
+<question>Мемлекеттік органдардың нақты жағдайларды реттеу үшін жеке құқықтық актілер қабылдау қызметі қалай аталады?<variant> Құқық нормаларын қолдану<variant> Құқық нормаларын сақтау<variant> Құқық нормаларын орындау<variant> Құқық нормаларын пайдалану<variant> Құқық нормаларын түсіндіру
+<question>Іс бойынша нақты жағдайларды заң тұрғысынан бағалау не қамтымайды?<variant> Іс бойынша шешім шығару<variant> Құқық нормасын талдау<variant> Құқық нормасын таңдау<variant> Фактілерді құқық негізінде бағалау<variant> Шешімді қайта қарау
+<question>Адамдардың мінез-құлқына құқық арқылы әсер ететін құралдар жиынтығы қалай аталады?<variant> Құқықтық реттеу механизмі<variant> Директивтік басқару<variant> Құқықты қолдану<variant> Құқықты жүзеге асыру<variant> Құқық нормаларын пайдалану
+<question>Әкімшілік құқықтың негізінде қандай құқықтық реттеу әдісі жатыр?<variant> Императивтік әдіс<variant> Құқықтық теңдік әдісі<variant> Координация әдісі<variant> Диспозитивтік әдіс<variant> Келісімге келу әдісі
+<question>Төмендегілердің қайсысы құқық белгісі болып табылмайды?<variant> Азаматтық<variant> Жалпыға міндеттілік<variant> Нормативтілік<variant> Формалды анықтылық<variant> Мемлекетпен байланысы
+<question>Тұлғаның өз мүддесін қанағаттандыруға бағытталған заңды мүмкін мінез-құлық шарасы қалай аталады?<variant> Субъективтік құқық<variant> Табиғи құқық<variant> Объективтік құқық<variant> Жария құқық<variant> Жеке құқық
+<question>Мемлекеттік биліктің ел ішінде үстемдігі және басқа мемлекеттермен қатынаста тәуелсіздігі қалай аталады?<variant> Егемендік<variant> Басқару нысаны<variant> Заңдылық<variant> Демократия<variant> Тоталитаризм
+<question>Заң ғылымында «кодекс» дегеніміз не?<variant> Белгілі бір құқық саласына қатысты жүйелендірілген нормалар жиынтығы<variant> Қоғамдық ұйымдардағы мінез-құлық ережелері<variant> Заңды нақтылайтын актілер<variant> Діни қатынастарды реттейтін нормалар<variant> Моральдық нормалар жинағы
+<question>Заңды тұлға қашан құрылған болып саналады?<variant> Мемлекеттік тіркеуден өткен сәттен бастап<variant> Құрылтай шарты жасалған сәттен бастап<variant> Құқық қабілеттілігі пайда болған сәттен<variant> Құқықтық қатынасқа түскен сәттен<variant> Тіркеуге өтініш берген сәттен
+<question>Құқық нормаларын жүзеге асырудың қандай нысаны тыйым салынған әрекеттерді жасамауды білдіреді?<variant> Құқық нормаларын сақтау<variant> Шешім шығару<variant> Құқық нормаларын қолдану<variant> Құқық нормаларын пайдалану<variant> Құқық нормаларын орындау
+<question>Құқық нормасының күшін тексеру (жойылмағанын, өзгермегенін анықтау) қай кезеңде жүзеге асады?<variant> Қолданылатын құқық нормасын таңдау кезеңінде<variant> Істің мән-жайларын анықтау кезеңінде<variant> Құқық нормасын түсіндіру кезеңінде<variant> Шешім қабылдау кезеңінде<variant> Бақылау кезеңінде
+<question>Бұзылған немесе даулы құқықты қорғау үшін заңмен белгіленген мерзім қалай аталады?<variant> Талап қою мерзімі<variant> АХАТ органдарына өтініш беру<variant> Заңды фактіні анықтау<variant> Кассациялық шағым беру мерзімі<variant> Прокурор наразылығы бойынша іс қозғау
+<question>Әрекет қабілеттілік дегеніміз не?<variant> Өз әрекеттерімен құқықтар мен міндеттерді жүзеге асыру қабілеті<variant> Мемлекеттік органдардың әрекет ету қабілеті<variant> Міндеттерге саналы қатынас<variant> Құқықтарға ие болу қабілеті<variant> Әрекетті таңдау қабілеті
+<question>Құқықтық қатынастың қандай элементіне адамдардың әрекеттері, материалдық және материалдық емес игіліктер жатады?<variant> Құқықтық қатынастың объектісі<variant> Құқықтар мен міндеттер<variant> Заңды факт<variant> Қатынастың мазмұны<variant> Құқық субъектілері
+<question>Соттың қылмыс үшін үкім шығаруы құқықты жүзеге асырудың қай нысанына жатады?<variant> Құқық нормаларын қолдану<variant> Барлығы<variant> Құқық нормаларын пайдалану<variant> Құқық нормаларын орындау<variant> Құқық нормаларын сақтау
+<question>«Құқықтағы олқылықтар» дегеніміз не?<variant> Қарастырылып отырған жағдайға қатысты қажетті құқық нормасының болмауы<variant> Нормативтік актінің күшін жоюы<variant> Сотқа жүгіну мерзімінің өтуі<variant> Сот процесі кезінде айыпталушының қайтыс болуы<variant> Іс бойынша маңызды куәлардың болмауы
+<question>Мемлекет отбасыдан пайда болды деп есептейтін теория қалай аталады?<variant> Патриархалдық<variant> Органикалық<variant> Материалистік<variant> Келісімшарттық<variant> Теологиялық
+<question>Мемлекет пен құқықтың пайда болуының әлеуметтік себептері қандай?<variant> Қоғамдық еңбек бөлінісі (мал шаруашылығы, егіншілік, қолөнер, сауда)<variant> Қалалардың пайда болуы, климаттың өзгеруі<variant> Жеке меншіктің пайда болуы<variant> Ру ыдырауы, отбасының пайда болуы, артық өнім, таптарға бөліну<variant> Еңбек өнімділігінің артуы және қосымша құнның пайда болуы
+<question>Қазіргі мемлекеттің мәні қандай?<variant> Мемлекет – әлеуметтік ымыраны қамтамасыз ететін, қайшылықтарды жұмсартатын және қоғамдық міндеттерді орындайтын саяси билік ұйымы<variant> Жалпы игілікке жету құралы<variant> Бір таптың екінші тапқа үстемдігі<variant> Мәжбүрлеу құралы<variant> Таптық үстемдік құралы
+<question>Маркс, Энгельс, Ленин қандай теорияны дамытты?<variant> Таптық теория<variant> Психологиялық<variant> Келісімшарттық<variant> Патриархалдық<variant> Теологиялық
+<question>Гоббс, Локк, Руссо қандай теорияны ұстанды?<variant> Келісімшарттық теория<variant> Психологиялық<variant> Зорлық теориясы<variant> Патриархалдық<variant> Теологиялық
+<question>Ұзақ уақыт бойы қалыптасып, дәстүрге айналған, қоғамдық пікірмен қамтамасыз етілетін мінез-құлық ережесі қалай аталады?<variant> Әдет-ғұрып<variant> Саяси нормалар<variant> Экономикалық нормалар<variant> Мораль<variant> Құқық
+<question>Таптық теория өкілдері кімдер?<variant> Маркс, Энгельс, Ленин<variant> Фома Аквинский, Маритэн<variant> Аристотель, Фильмер<variant> Михайловский, Бакунин<variant> Макиавелли, Гамильтон
+<question>Фома Аквинский мен Маритэн қандай теорияны ұстанды?<variant> Теологиялық<variant> Таптық<variant> Келісімшарттық<variant> Табиғи құқықтық<variant> Ирригациялық
+<question>Аристотель, Фильмер, Михайловский қандай теорияны дамытты?<variant> Патриархалдық теория<variant> Келісімшарттық теория<variant> Органикалық теория<variant> Теологиялық теория<variant> Таптық теория
+<question>Гумплович, Дюринг, Каутский қандай теорияны дамытты?<variant> Зорлық теориясы<variant> Органикалық теория<variant> Таптық теория<variant> Психологиялық теория<variant> Патриархалдық теория
+<question>«Психологиялық теорияның» өкілдері кімдер?<variant> Петражицкий, Фрезер, Тард<variant> Гумплович, Каутский, Дюринг<variant> Маркс, Энгельс, Ленин<variant> Аристотель, Фильмер, Михайловский<variant> Гроций, Гоббс, Руссо, Радищев
+<question>«Келісімшарттық теорияның» өкілдері кімдер?<variant> Гроций, Гоббс, Руссо, Радищев<variant> Аристотель, Фильмер<variant> Маркс, Энгельс<variant> Гумплович, Дюринг, Каутский<variant> Фома Аквинский, Маритэн
+<question>Алғашқы қауымдық қоғамда адамдардың қатынастарын қандай нормалар реттеді?<variant> Ру әдет-ғұрыптары (мононормалар)<variant> Діни нормалар<variant> Техникалық нормалар<variant> Саяси нормалар<variant> Құқықтық нормалар
+<question>Өкілді және заң шығарушы билік органы:<variant> Парламент<variant> Комитеттер мен ведомстволар<variant> Министрлік<variant> Үкімет<variant> Соттар
+<question>Атқарушы билік органы:<variant> Үкімет<variant> Қоғамдық ұйымдар<variant> Парламент<variant> Соттар<variant> Конституциялық Кеңес
+<question>Қазақстанда сот төрелігін жүзеге асыратын органдар:<variant> Жоғарғы Сот, облыстық, ауданаралық және мамандандырылған соттар<variant> Конституциялық Сот<variant> Арнайы және төтенше соттар<variant> Төрелік соттар<variant> Прокуратура
+<question>Мемлекет механизмі дегеніміз не?<variant> Мемлекеттік органдар жүйесі<variant> Жалпыға міндетті нормалар жүйесі<variant> Саяси партиялар жиынтығы<variant> Нормативтік құқықтық актілер жиынтығы<variant> Қоғамдық ұйымдар жиынтығы
+<question>Қазақстан Конституциясында бекітілген мемлекеттік органдар қызметінің принциптері:<variant> Конституцияның үстемдігі, адам құқықтарының басымдығы, жариялылық, партиясыздық, кәсібилік<variant> Халықаралық ұйымдардың басымдығы<variant> Келісімшарттардың басымдығы<variant> Пікір плюрализмі мен бірпартиялық<variant> Бір діннің үстемдігі
+<question>Бір тұлғамен жүзеге асырылатын мемлекеттік орган:<variant> Президент<variant> Конституциялық Сот<variant> Полиция<variant> Парламент<variant> Үкімет
+<question>Алқалы түрде басқарылатын мемлекеттік орган:<variant> Парламент<variant> Бас прокурор<variant> Әкім<variant> Президент<variant> Министр
+<question>Мемлекеттік органның немесе лауазымды тұлғаның өкілеттіктерінің мазмұны мен көлемі қалай аталады?<variant> Құзырет<variant> Құқық шығармашылық<variant> Санкция<variant> Деспотизм<variant> Функция
+<question>Сайлау арқылы қалыптасатын мемлекеттік органдар:<variant> ҚР Парламенті<variant> Ұлттық қауіпсіздік комитеті<variant> Министрліктер мен ведомстволар<variant> Ішкі істер органдары<variant> Үкімет
+<question>Қазақстан Республикасында сот төрелігін кім жүзеге асырады?<variant> Тек соттар<variant> Әкімдер<variant> Халық<variant> Жергілікті әкімшіліктер<variant> Президент
+<question>Қазақстанда заңдардың дәл және біркелкі орындалуына жоғары қадағалауды кім жүзеге асырады?<variant> Прокуратура<variant> Магистратура<variant> Соттар<variant> Квестура<variant> Әкімдер
+<question>Жалпы құзыретті органдарға қайсысы жатады?<variant> Үкімет, Парламент<variant> Көлік және байланыс министрлігі<variant> Ұлттық қауіпсіздік комитеті<variant> Ішкі істер министрлігі<variant> Білім министрлігі
+<question>Арнайы құзыретті орган:<variant> Көлік, байланыс және коммуникациялар министрлігі<variant> Әкім<variant> Президент<variant> Үкімет<variant> Парламент
+<question>Ашық, демократиялық, антитоталитарлық, адамға бағытталған қоғам қалай аталады?<variant> Азаматтық қоғам<variant> Саяси-идеологиялық қоғам<variant> Зайырлы мемлекет<variant> Тоталитарлық қоғам<variant> Антидемократиялық қоғам
+<question>Азаматтық қоғам дегеніміз не?<variant> Мемлекеттік аппараттан тыс қоғамдық қатынастар жүйесі<variant> Қоғамдық қатынастарды реттейтін нормалар жиынтығы<variant> Мемлекеттік және мемлекеттік емес ұйымдар жиынтығы<variant> Жалпыға міндетті нормалар жиынтығы<variant> Мемлекеттік органдар жүйесі
+<question>Мемлекеттік билік дегеніміз не?<variant> Адамдардың мінез-құлқына ықпал етудің заңды тәсілі<variant> Адамдар арасындағы моральдық байланыс<variant> Адамдармен бірге болу қалауы<variant> Мемлекет пен басқа субъектілер арасындағы байланыс<variant> Мемлекет пен халық арасындағы рухани байланыс
+<question>Мемлекеттің рөлін жоққа шығаратын саяси ағым:<variant> Анархизм<variant> Фашизм<variant> Демократия<variant> Либерализм<variant> Социализм
+<question>Қазақстан Республикасы – әлеуметтік мемлекет. Бұл нені білдіреді?<variant> Мемлекет барлық халық топтарына қамқорлық жасайды, әсіресе әлеуметтік қорғалмағандарға<variant> Әртүрлі діндер бар, ешқайсысы үстем емес<variant> Нарықтық экономика дамыған<variant> Адам құқықтары бірінші орында<variant> Бір таптың мүддесін қорғайды
+<question>Саяси партияға тән емес белгі:<variant> Аумақ пен егемендіктің болуы<variant> Партия мүшелерінің болуы<variant> Ұйымдастырушылық бірлік<variant> Қатаң тәртіп<variant> Билік үшін күрес мақсаты
+<question>Құқық нормаларына сәйкес және қоғамға пайдалы әрекет қалай аталады?<variant> Құқыққа сай мінез-құлық<variant> Құқық нормасы<variant> Құқықты жүзеге асыру<variant> Қылмыс<variant> Құқық
+<question>Азаматтық құқық қандай қатынастарды реттейді?<variant> Мүліктік және жеке мүліктік емес қатынастар<variant> Тауар-ақша және еңбек қатынастары<variant> Басқарушылық қатынастар<variant> Мәжбүрлеуге негізделген қатынастар<variant> Мемлекеттік қорларды қалыптастыру
+<question>Жеке мүліктік емес қатынастар дегеніміз не?<variant> Материалдық емес игіліктерге байланысты қатынастар<variant> Материалдық игіліктермен байланысты<variant> Белгілі бір тұлғадағы мүлікке қатысты<variant> Мүліктің ауысуына байланысты<variant> Барлығы дұрыс
+<question>Субъектінің белгілі бір мүлікке иелік етуімен байланысты қатынастар қалай аталады?<variant> Субъективтік құқық<variant> Объективтік құқық<variant> Мүліктік емес қатынастар<variant> Мүліктік қатынастар<variant> Заттар
+<question>Азаматтық құқықта мүліктік қатынастардың субъектісі бола алмайтындар:<variant> Әрекет қабілетсіз тұлғалар<variant> Жеке тұлғалар<variant> Шетел азаматтары<variant> Заңды тұлғалар<variant> Мемлекет
+<question>Мүліктік игіліктерге байланысты қандай қатынастар туындайды?<variant> Сатып алу-сату шарты<variant> Ар-намыс<variant> Қадір-қасиет<variant> Бедел<variant> Аты
+<question>Азаматтық құқықтағы жеке мүліктік емес қатынастар нені қамтымайды?<variant> Экономикалық мазмұнды<variant> Игілікті<variant> Атын<variant> Қол сұғылмаушылықты<variant> Беделді
+<question>Құқықтық реттеу тәсілдері мен әдістерінің жиынтығы қалай аталады?<variant> Құқықтық реттеу пәні<variant> Әдіс<variant> Жүйе<variant> Институт<variant> Құқық
+<question>Мүліктік қатынастарға не жатады?<variant> Материалдық игіліктерге байланысты қатынастар<variant> Ғылыми шығармалар авторлығы<variant> Ар-намыс пен беделді қорғау<variant> Қоғамдық емес қатынастар<variant> Барлығы
+<question>Азаматтық заңнама қандай қағидаға негізделмейді?<variant> Жеке істерге араласу<variant> Құқықтарды қалпына келтіру<variant> Құқықтарды қорғау<variant> Шарт еркіндігі<variant> Қатысушылар теңдігі
+<question>Азаматтық құқық нормалары қандай функцияларды атқарады?<variant> Реттеуші және қорғаушы<variant> Субъективтік<variant> Міндеттеуші<variant> Рұқсат етуші<variant> Императивтік
+<question>Азаматтық құқықтар мен міндеттер қандай негізден туындамайды?<variant> Заңға қайшы мәмілелерден<variant> Шарттар мен мәмілелерден<variant> Әкімшілік актілерден<variant> Сот шешімдерінен<variant> Ғылыми шығармалардан
+<question>Азаматтық құқық жүйесі дегеніміз не?<variant> Оның құрамдас бөліктерінің бірлігі мен жіктелуі<variant> Заңды фактілер<variant> Құқық аналогиясын қолдану<variant> Нормалар мен институттар жиынтығы<variant> Құқық жүйесіндегі орны
+<question>Құқықтық реттеу әдісін сипаттамайтын белгі:<variant> Оң құқықтық қатынас<variant> Жауапкершілік ерекшелігі<variant> Заңды фактілер ерекшелігі<variant> Қатынастар мазмұны<variant> Қатысушылар жағдайы
+<question>Азаматтық құқықтың жалпы бөліміне не кірмейді?<variant> Процессуалдық қатынастар<variant> Жеке құқықтар<variant> Міндеттемелер<variant> Меншік құқығы<variant> Жалпы ережелер
+<question>Қазақстан Республикасының Азаматтық кодексі қандай бөліктерден тұрады?<variant> Жалпы және ерекше<variant> Қарапайым және күрделі<variant> Процессуалдық және материалдық<variant> Арнайы және ерекше<variant> Жалпы және арнайы
+<question>Азаматтық құқық нормаларының көрініс табу формалары қалай аталады?<variant> Азаматтық құқықтың қайнар көздері<variant> Конституция<variant> Құқық институттары<variant> Құқық нормалары<variant> Азаматтық кодекс
+<question>Азаматтық заң нормалары қалай түсіндірілуі тиіс?<variant> Сөздердің тікелей мағынасына сәйкес<variant> Құқықтық доктринаға сәйкес<variant> Заң шығарушының еркіне сәйкес<variant> Сілтемелік әдіспен<variant> Бланкеттік әдіспен
+<question>Азаматтар мен заңды тұлғалар азаматтық құқықтарды қалай жүзеге асырады?<variant> Өз қалауы бойынша<variant> Басқа тұлғаның еркі бойынша<variant> Үшінші тұлғалардың қалауы бойынша<variant> Заң ережелері бойынша<variant> Дұрыс жауап жоқ
+<question>Жеке мүліктік емес құқықтар дегеніміз не?<variant> Мүліктік мазмұны жоқ игіліктерге құқықтар<variant> Объективтік құқықтың түрі<variant> Ауылдық елді мекендердің мүлкі<variant> Үкімет белгілеген кейінге қалдыру<variant> Жоғалған затты табу
+<question>Азаматтық құқықтық қатынас дегеніміз не?<variant> Азаматтық құқық нормаларымен реттелетін қоғамдық қатынас<variant> Азаматтық процессуалдық құқықпен реттелетін<variant> Халықаралық құқықпен реттелетін<variant> Құқық нормасының жүзеге асуы<variant> Барлығы дұрыс
+<question>Құқықтық қатынастың элементтері қандай?<variant> Субъектілер, объектілер, мазмұны<variant> Заңға тәуелді актілер<variant> Құқық нормалары<variant> Жалпы және ерекше<variant> Гипотеза, диспозиция
+<question>Құқықтық қатынастағы субъективтік құқықтар мен міндеттер нені құрайды?<variant> Құқықтық нысанды<variant> Субъектілерді<variant> Норманы<variant> Қосалқы саланы<variant> Институтты
+<question>Субъективтік құқық дегеніміз не?<variant> Уәкілетті тұлғаның мүмкін болатын мінез-құлқының заңды өлшемі<variant> Мүліктік немесе мүліктік емес қатынастар<variant> Құқықтар мен міндеттер жиынтығы<variant> Міндетті тұлғаның мінез-құлқы<variant> Құқық қабілеттілігі мен әрекет қабілеттілігі
+<question>Субъективтік міндет дегеніміз не?<variant> Міндетті тұлғаның қажетті мінез-құлқының заңды өлшемі<variant> Мүмкін мінез-құлық өлшемі<variant> Субъективтік қатынас<variant> Ар-намысты қорғау құқығы<variant> Дұрыс жауап жоқ
+<question>Азаматтық құқықтық қатынастарға қатысу үшін не қажет?<variant> Азаматтық құқық қабілеттілігі<variant> Мүлік<variant> Иелену құқығы<variant> Меншік<variant> Құқықтық білім
+<question>«Құқық субъектілігі» ұғымы нені біріктіреді?<variant> Құқық қабілеттілігі мен әрекет қабілеттілігін<variant> Дағдылар мен қабілеттерді<variant> Әрекет пен оқиғаны<variant> Барлығы дұрыс<variant> Құқықтар мен міндеттерді
+<question>Азаматтың құқық қабілеттілігі қашан пайда болады?<variant> Туған сәттен бастап және қайтыс болғанда тоқтатылады<variant> Сот шешімімен<variant> Мемлекеттік тіркеу кезінде<variant> Белгілі бір жасқа жеткенде<variant> Паспорт алған кезде
+<question>Азаматтардың өз әрекеттерімен азаматтық құқықтарды иелену және жүзеге асыру қабілеті қалай аталады?<variant> Әрекет қабілеттілігі<variant> Банкроттық<variant> Әрекет<variant> Құқық<variant> Әдіс
+<question>Азаматты әрекетке қабілетсіз деп кім таниды?<variant> Сот<variant> Прокуратура<variant> Қорғаншылық және қамқоршылық органы<variant> Салық полициясы<variant> ІІМ
+<question>Азамат қашан сот арқылы хабар-ошарсыз кеткен деп танылады?<variant> Егер 1 жыл бойы ол туралы мәлімет болмаса<variant> 3 ай ішінде мәлімет болмаса<variant> 2 жыл ішінде мәлімет болмаса<variant> 1 ай ішінде мәлімет болмаса<variant> 6 ай ішінде мәлімет болмаса
+<question>Сот шешімімен заңды тұлға қандай жағдайда таратылуы мүмкін?<variant> Қызметі жарғысына қайшы келген жағдайда<variant> Лицензиямен қызмет ету<variant> Әкімшіліктің болуы<variant> Тіркеудің заңды деп танылуы<variant> Төлем қабілеттілігі болуы
+<question>Акционерлік қоғамның құрылтай құжаты:<variant> Жарғы, құрылтай шарты<variant> Жарғылық капитал, жарғы<variant> Жарғы<variant> Шарт<variant> Жарғылық капитал
+<question>Заңды тұлғаның құқық қабілеттілігі қашан пайда болады?<variant> Құрылған сәттен бастап<variant> Таратылған кезде<variant> Лицензиясыз<variant> Бір жылдан кейін<variant> 2 жылдан кейін
+<question>Заңды тұлға қай жерде мемлекеттік тіркеуден өтеді?<variant> ҚР Әділет органдарында<variant> АХАТ-та<variant> Салық қызметінде<variant> ІІМ-де<variant> ҰҚК-де
+<question>Қайта ұйымдастыру қалай жүргізілуі мүмкін?<variant> Ерікті немесе мәжбүрлі түрде<variant> Тек ерікті<variant> Тек мәжбүрлі<variant> Жүргізілмейді<variant> Дұрыс жауап жоқ
+<question>Банкрот деп тану қалай жүзеге асырылады?<variant> Ерікті немесе мәжбүрлі тәртіпте<variant> Тек ерікті тәртіпте<variant> Тек мәжбүрлі тәртіпте<variant> Құқық аналогиясы бойынша<variant> Барлық жауаптар дұрыс емес
+<question>Шаруашылық серіктестігінің жарғылық капиталына қандай салымдар енгізілуі мүмкін?<variant> Мүліктік құқықтар<variant> Ар-намыс<variant> Құқықтар<variant> Қадір-қасиет<variant> Серіктестік мүшелері
+<question>Шаруашылық серіктестігінің жоғары органы:<variant> Қатысушылардың жалпы жиналысы<variant> Әділет министрлігі<variant> Прокуратура<variant> Салық полициясы<variant> Дұрыс жауап жоқ
+<question>Коммандиттік серіктестіктің салымшысы қандай құқыққа ие?<variant> Құрылтай құжаттарына сәйкес таза табыстың бір бөлігін алу<variant> Қаржылық есептілікті жою<variant> Өз үлесін бөгде тұлғаға беру<variant> Бөгде адамдарды шақыру<variant> Жарғыны жырту
+<question>Акционерлік қоғам дегеніміз не?<variant> Қызметін жүзеге асыру үшін қаражат тарту мақсатында акциялар шығаратын заңды тұлға<variant> Қатысушылары міндеттемелер бойынша жауап беретін ұйым<variant> Бір немесе бірнеше тұлға құрған серіктестік<variant> Барлық жауаптар дұрыс емес<variant> Қызмет көрсетуге бағытталған ұйым
+<question>Бір қатысушымен құрылған акционерлік қоғамның құрылтай құжаты:<variant> Құрылтай шарты мен жарғы<variant> Жарғы<variant> Шарт<variant> Куәлік<variant> Дұрыс жауап жоқ
+<question>Жоғалған бағалы қағаздар бойынша құқықтарды қалпына келтіру қай органмен жүзеге асырылады?<variant> ҚР сотымен<variant> Әділет органдарымен<variant> Прокуратурамен<variant> Полициямен<variant> Барлығы дұрыс
+<question>Интеллектуалдық меншік объектілерін пайдалану қалай жүзеге асырылады?<variant> Үшінші тұлғалар тек құқық иесінің келісімімен<variant> Үшінші тұлғалар келісімсіз<variant> Акционерлік қоғам келісімсіз<variant> Барлық жағдайда<variant> Хатшы
+<question>Жылжымайтын мүлікке не жатады?<variant> Жермен тығыз байланысты, орнын ауыстыру мүмкін емес объектілер<variant> Материалдық емес игіліктер<variant> Жануарлар<variant> Азаматтар<variant> Заңды тұлғалар
+<question>Өндірістік кооперативтің жоғары органы:<variant> Оның мүшелерінің жалпы жиналысы<variant> Әділет министрлігі<variant> Прокуратура<variant> Хатшылық<variant> Дұрыс жауап жоқ
+<question>Мемлекеттік кәсіпорындарға қайсысы жатады?<variant> Шаруашылық жүргізу құқығына негізделген кәсіпорындар<variant> Мекемелер<variant> Тұтыну кооперативі<variant> Ғылыми бірлестіктер<variant> Дұрыс жауап жоқ
+<question>Діни бірлестік деп не танылады?<variant> Рухани қажеттіліктерді қанағаттандыру үшін құрылған ерікті азаматтар бірлестігі<variant> Толық серіктестік қатысушылары<variant> Акциялар шығаратын заңды тұлға<variant> Жарғылық капиталы акцияларға бөлінген ұйым<variant> Дұрыс жауап жоқ
+<question>Азаматтық құқық объектілеріне не жатады?<variant> Мүліктік және жеке мүліктік емес игіліктер мен құқықтар<variant> Тек мүліктік<variant> Тек мүліктік емес<variant> ҚР азаматтары<variant> Барлығы дұрыс
+<question>Азаматтық құқық қандай қатынастарды реттейді?<variant> Мүліктік және жеке мүліктік емес қатынастар<variant> Тауар-ақша және еңбек қатынастары<variant> Басқарушылық қатынастар<variant> Мемлекеттік мәжбүрлеуге негізделген қатынастар<variant> Мемлекеттік қорларды қалыптастыру
+<question>Жеке мүліктік емес қатынастар дегеніміз не?<variant> Материалдық емес игіліктерге байланысты және экономикалық мазмұны жоқ қатынастар<variant> Материалдық игіліктермен байланысты<variant> Белгілі тұлғадағы мүлікке қатысты<variant> Мүліктің ауысуына байланысты<variant> Барлығы дұрыс
+<question>Субъектінің мүлікке иелік етуіне байланысты қатынастар қалай аталады?<variant> Субъективтік құқық<variant> Объективтік құқық<variant> Императивтік<variant> Диспозитивтік<variant> Заттық
+<question>Азаматтық құқықта мүліктік қатынастар субъектісі бола алмайтындар:<variant> Әрекет қабілетсіз тұлғалар<variant> Жеке тұлғалар<variant> Шетел азаматтары<variant> ЖШС<variant> Мемлекет
+<question>Қай қатынастар мүліктік емес игіліктерге жатпайды?<variant> Сатып алу-сату шарты<variant> Ар-намыс<variant> Қадір-қасиет<variant> Іскерлік бедел<variant> Азаматтың аты
+<question>Жеке мүліктік емес қатынастар нені қамтымайды?<variant> Экономикалық мазмұнды<variant> Материалдық емес игіліктерді<variant> Ар-намысты<variant> Өмірді<variant> Іскерлік беделді
+<question>Құқықтық реттеу тәсілдері мен әдістерінің жиынтығы қалай аталады?<variant> Құқықтық реттеу пәні<variant> Құқықтық реттеу әдісі<variant> Құқық жүйесі<variant> Құқық институты<variant> Меншік құқығы
+<question>Мүліктік қатынастарға не жатады?<variant> Материалдық игіліктерге байланысты қатынастар<variant> Авторлыққа байланысты қатынастар<variant> Ар-намыс пен қадір-қасиетті қорғау<variant> Қоғамдық емес қатынастар<variant> Барлығы
+<question>Азаматтық заңнама қандай қағидаға негізделмейді?<variant> Жеке істерге араласу<variant> Бұзылған құқықтарды қалпына келтіру<variant> Азаматтық құқықтарды жүзеге асыру<variant> Шарт еркіндігі<variant> Қатысушылар теңдігі
+<question>Азаматтық құқық нормалары қандай функцияларды атқарады?<variant> Реттеуші және қорғаушы<variant> Субъективтік<variant> Міндеттеуші<variant> Рұқсат етуші<variant> Императивтік
+<question>Азаматтық құқықтар мен міндеттер қандай негізден туындамайды?<variant> Заңға қайшы мәмілелерден<variant> Шарттардан<variant> Әкімшілік актілерден<variant> Сот шешімдерінен<variant> Нарықтық қатынастардан
+<question>Азаматтық құқық жүйесі дегеніміз не?<variant> Оның құрылымдық бөліктерінің бірлігі мен жіктелуі<variant> Заңды фактілер жиынтығы<variant> Құқық аналогиясын қолдану<variant> Нормалар мен институттар жиынтығы<variant> Құқық жүйесіндегі орны
+<question>Құқықтық реттеу әдісін сипаттамайтын белгі:<variant> Оң құқықтық қатынас<variant> Жауапкершілік ерекшелігі<variant> Заңды фактілер құрамы<variant> Құқықтық қатынас құрылымы<variant> Қатынас сипаты
+<question>Азаматтық құқықтың жалпы бөліміне не кірмейді?<variant> Процессуалдық қатынастар<variant> Жеке құқықтар<variant> Міндеттемелік құқық<variant> Меншік құқығы<variant> Жалпы ережелер
+<question>Қазақстан Республикасының Азаматтық кодексі қандай бөліктерден тұрады?<variant> Жалпы және ерекше<variant> Қарапайым және күрделі<variant> Процессуалдық және материалдық<variant> Арнайы және ерекше<variant> Жалпы және арнайы
+<question>Азаматтық құқық нормаларының көрініс табу нысандары қалай аталады?<variant> Азаматтық құқықтың қайнар көздері<variant> Конституция<variant> Құқық институттары<variant> Құқық нормалары<variant> Азаматтық кодекс
+<question>Азаматтық заң нормалары қалай түсіндірілуі тиіс?<variant> Сөздердің тікелей мағынасына сәйкес<variant> Құқықтық доктринаға сәйкес<variant> Заң шығарушының еркіне сәйкес<variant> Сілтемелік әдіспен<variant> Бланкеттік әдіспен
+<question>Азаматтар мен заңды тұлғалар азаматтық құқықтарды қалай жүзеге асырады?<variant> Өз қалауы бойынша<variant> Басқа тұлғаның еркі бойынша<variant> Үшінші тұлғалардың еркі бойынша<variant> Диспозиция нормалары бойынша<variant> Дұрыс жауап жоқ
+<question>Жеке мүліктік емес құқықтар дегеніміз не?<variant> Мүліктік мазмұны жоқ игіліктерге құқықтар<variant> Объективтік құқықтың түрі<variant> Ауылдық елді мекендердің мүлкі<variant> Үкімет белгілеген кейінге қалдыру<variant> Жоғалған затты табу
+<question>Азаматтық құқықтық қатынас дегеніміз не?<variant> Азаматтық құқық нормаларымен реттелетін қоғамдық қатынас<variant> Азаматтық процессуалдық құқықпен реттелетін<variant> Халықаралық құқықпен реттелетін<variant> Құқық нормасының жүзеге асуы<variant> Барлық жауаптар дұрыс
+<question>Құқықтық қатынастың элементтері қандай?<variant> Субъектілер, объектілер, мазмұны<variant> Заңды және заңға тәуелді актілер<variant> Құқық нормалары мен институттар<variant> Жалпы және ерекше<variant> Гипотеза, диспозиция
+<question>Құқықтық қатынастағы субъективтік құқықтар мен міндеттер нені құрайды?<variant> Құқықтық нысанды<variant> Субъектіні<variant> Норманы<variant> Саланы<variant> Объектіні
+<question>Субъективтік құқық дегеніміз не?<variant> Уәкілетті тұлғаның мүмкін болатын мінез-құлқының заңды өлшемі<variant> Мүліктік немесе мүліктік емес қатынастар<variant> Құқықтар мен міндеттер жиынтығы<variant> Міндетті тұлғаның мінез-құлқы<variant> Құқық қабілеттілігі мен әрекет қабілеттілігі
+<question>Субъективтік міндет дегеніміз не?<variant> Міндетті тұлғаның қажетті мінез-құлқының заңды өлшемі<variant> Мүмкін мінез-құлық өлшемі<variant> Субъективтік қатынас<variant> Ар-намысты қорғау құқығы<variant> Дұрыс жауап жоқ
+<question>Азаматтық құқықтық қатынастарға қатысу үшін не қажет?<variant> Азаматтық құқық қабілеттілігі<variant> Мүлік<variant> Иелену құқығы<variant> Міндет<variant> Құқықтық білім
+<question>«Құқық субъектілігі» ұғымы нені біріктіреді?<variant> Құқық қабілеттілігі мен әрекет қабілеттілігін<variant> Дағдылар мен қабілеттерді<variant> Әрекет пен оқиғаны<variant> Барлығы дұрыс<variant> Құқықтар мен міндеттерді
+<question>Азаматтың құқық қабілеттілігі қашан пайда болады?<variant> Туған сәттен бастап және қайтыс болғанда тоқтатылады<variant> Сот шешімімен<variant> Мемлекеттік тіркеу кезінде<variant> Белгілі жасқа жеткенде<variant> Паспорт алған кезде
+<question>Азаматтардың өз әрекеттерімен азаматтық құқықтарды иелену және жүзеге асыру қабілеті қалай аталады?<variant> Әрекет қабілеттілігі<variant> Банкроттық<variant> Келісім<variant> Тең құқықтылық<variant> Жұмыс
+<question>Азаматты әрекетке қабілетсіз деп кім таниды?<variant> Сот<variant> Прокуратура<variant> Қорғаншылық және қамқоршылық органы<variant> Салық полициясы<variant> ІІМ
+<question>Азамат қашан сот арқылы хабар-ошарсыз кеткен деп танылады?<variant> Егер 1 жыл бойы ол туралы мәлімет болмаса<variant> 3 ай өткен соң<variant> 2 жыл өткен соң<variant> 5 жыл өткен соң<variant> 6 ай өткен соң
+<question>Сот шешімімен заңды тұлға қандай жағдайда таратылуы мүмкін?<variant> Қызметі жарғысына қайшы келген жағдайда<variant> Әлеуметтік әріптестік кезінде<variant> Қызметкер өтінішінен кейін<variant> Шетелдік қатысу болғанда<variant> Штат кеңейгенде
+<question>Акционерлік қоғамның құрылтай құжаты:<variant> Жарғы, құрылтай шарты<variant> Жарғылық капитал, жарғы<variant> Жарғы<variant> Құрылтай шарты<variant> Жарғылық капитал
+<question>Азаматтық құқық қандай қатынастарды реттейді?<variant> Мүліктік және жеке мүліктік емес қатынастар<variant> Тауар-ақша және еңбек қатынастары<variant> Басқарушылық қатынастар<variant> Мемлекеттік мәжбүрлеуге негізделген қатынастар<variant> Мемлекеттік қаржыларды қалыптастыру
+<question>Жеке мүліктік емес қатынастар дегеніміз не?<variant> Материалдық емес игіліктерге байланысты қатынастар<variant> Материалдық игіліктерге байланысты<variant> Айырбас шартына байланысты<variant> Сатып алу-сату шартына байланысты<variant> Барлығы дұрыс
+<question>Субъектінің белгілі бір мүлікке иелік етуіне байланысты қатынастар қалай аталады?<variant> Субъективтік құқық<variant> Объективтік құқық<variant> Заңнама<variant> Азаматтық<variant> Төлем қабілеттілік
+<question>Азаматтық құқықта мүліктік қатынастар субъектісі бола алмайтындар:<variant> Әрекет қабілетсіз тұлғалар<variant> Жеке тұлғалар<variant> Шетел азаматтары<variant> Заңды тұлғалар<variant> Мемлекет
+<question>Қай қатынастар мүліктік емес игіліктерге жатпайды?<variant> Сатып алу-сату шарты<variant> Ар-намыс<variant> Қадір-қасиет<variant> Іскерлік бедел<variant> Азаматтың аты
+<question>Азаматтық құқықпен реттелетін жеке мүліктік емес қатынастар нені қамтымайды?<variant> Экономикалық мазмұнды<variant> Материалдық емес игіліктерді<variant> Ар-намыс пен жақсы ат<variant> Жеке өмірді<variant> Іскерлік беделді
+<question>Құқықтық реттеу тәсілдері мен әдістерінің жиынтығы қалай аталады?<variant> Құқықтық реттеу пәні<variant> Құқықтық реттеу әдісі<variant> Құқық жүйесі<variant> Құқық институты<variant> Меншік құқығы
+<question>Мүліктік қатынастарға не жатады?<variant> Материалдық игіліктерге байланысты қатынастар<variant> Ғылыми шығармалар авторлығына байланысты<variant> Ар-намыс пен беделді қорғау<variant> Қоғамдық емес қатынастар<variant> Барлығы
+<question>Азаматтық заңнама қандай қағидаға негізделмейді?<variant> Жеке істерге араласу<variant> Сот арқылы қорғау<variant> Азаматтық құқық<variant> Шарт еркіндігі<variant> Қатысушылар теңдігі
+<question>Азаматтық құқық нормалары қандай функцияларды атқарады?<variant> Реттеуші және қорғаушы<variant> Субъективтік және объективтік<variant> Құқықты орындау<variant> Міндеттеуші<variant> Дұрыс жауап жоқ
+    </script>
+
+    <!-- Негізгі JavaScript логикасы -->
+    <script>
+        // Тұрақтылар мен айнымалылар
+        const SECTION_SIZE = 50;
+        const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const STORAGE_KEY = 'kz_law_exam_progress_v1';
+
+        let allQuestions = [];
+        let sections = [];
+        let currentMode = 'study'; // 'study' немесе 'exam'
+        
+        // Ағымдағы тест күйі
+        let activeTest = {
+            id: null,           // Мысалы: 'sec_0', 'random_50', 'mistakes_retry'
+            title: '',
+            questions: [],      // { id, originalIndex, question, options: [{text, isCorrect}], userSelectedIdx: null }
+            currentIndex: 0,
+            startTime: null,
+            timerInterval: null,
+            elapsedSeconds: 0,
+            isFinished: false
+        };
+
+        // 1. Мәтінді парсинг жасау және тазалау
+        function parseQuestions() {
+            const rawText = document.getElementById('raw-questions-data').textContent;
+            // Артық қызметтік жолдарды алып тастау және <question> бойынша бөлу
+            const cleanedText = rawText
+                .replace(/Начало формы/g, '')
+                .replace(/Конец формы/g, '')
+                .trim();
+
+            const rawBlocks = cleanedText.split('<question>').filter(block => block.trim().length > 0);
+
+            allQuestions = rawBlocks.map((block, idx) => {
+                const parts = block.split('<variant>').map(part => {
+                    // HTML тегтерді тазалау және артық бос орындарды реттеу
+                    return part.replace(/<[^>]*>?/gm, '').replace(/\s+/g, ' ').trim();
+                });
+
+                const questionText = parts[0];
+                const variants = parts.slice(1).filter(v => v.length > 0);
+                // Бірінші нұсқа әрқашан дұрыс жауап
+                const correctAnswer = variants[0] || '';
+
+                return {
+                    originalIndex: idx + 1,
+                    question: questionText,
+                    variants: variants,
+                    correctAnswer: correctAnswer
+                };
+            });
+
+            // 50 сұрақтан бөлімдерге бөлу
+            sections = [];
+            for (let i = 0; i < allQuestions.length; i += SECTION_SIZE) {
+                const chunk = allQuestions.slice(i, i + SECTION_SIZE);
+                const secNum = Math.floor(i / SECTION_SIZE) + 1;
+                const startNum = i + 1;
+                const endNum = i + chunk.length;
+                sections.push({
+                    id: `sec_${secNum}`,
+                    number: secNum,
+                    title: `${secNum}-бөлім`,
+                    rangeText: `${startNum}–${endNum} сұрақтар`,
+                    questions: chunk
+                });
+            }
+
+            document.getElementById('total-q-count').textContent = allQuestions.length;
+            document.getElementById('total-sec-count').textContent = sections.length;
+            document.getElementById('sections-badge').textContent = `${sections.length} бөлім (${allQuestions.length} сұрақ)`;
+        }
+
+        // Fisher-Yates алгоритмі арқылы массивті кездейсоқ араластыру
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // LocalStorage-тен прогресті оқу және жазу
+        function getSavedProgress() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                return data ? JSON.parse(data) : {};
+            } catch (e) {
+                console.error('LocalStorage оқу қатесі:', e);
+                return {};
+            }
+        }
+
+        function saveSectionScore(sectionId, score, total) {
+            try {
+                const progress = getSavedProgress();
+                const percent = Math.round((score / total) * 100);
+                if (!progress[sectionId] || percent > progress[sectionId].percent) {
+                    progress[sectionId] = {
+                        score: score,
+                        total: total,
+                        percent: percent,
+                        date: new Date().toLocaleDateString('kk-KZ')
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+                }
+            } catch (e) {
+                console.error('LocalStorage сақтау қатесі:', e);
+            }
+        }
+
+        function resetAllProgress() {
+            showModal(
+                'Прогресті тазарту',
+                'Барлық бөлімдер бойынша сақталған ең жоғары нәтижелерді өшіргіңіз келе ме?',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    renderHome();
+                    closeModal();
+                }
+            );
+        }
+
+        // Режимді ауыстыру ('study' немесе 'exam')
+        function setMode(mode) {
+            currentMode = mode;
+            const studyBtn = document.getElementById('mode-study-btn');
+            const examBtn = document.getElementById('mode-exam-btn');
+            const desc = document.getElementById('mode-description');
+
+            if (mode === 'study') {
+                studyBtn.className = 'px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-indigo-700 shadow-sm';
+                examBtn.className = 'px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                desc.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span><strong>Оқу режимі:</strong> Жауап нұсқасын белгілеген сәтте бірден дұрыс (жасыл) немесе қате (қызыл) екені көрсетіледі.</span>`;
+            } else {
+                examBtn.className = 'px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-white text-indigo-700 shadow-sm';
+                studyBtn.className = 'px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+                desc.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span><strong>Емтихан режимі:</strong> Барлық сұрақтарға жауап беріп, тестті аяқтаған соң ғана нәтиже мен қателер көрсетіледі.</span>`;
+            }
+        }
+
+        // Басты бетті (бөлімдерді) салу
+        function renderHome() {
+            const grid = document.getElementById('sections-grid');
+            const progress = getSavedProgress();
+            grid.innerHTML = '';
+
+            // Кездейсоқ 50 сұрақ нәтижесін жаңарту
+            const randomBestEl = document.getElementById('random-exam-best');
+            if (progress['random_50']) {
+                randomBestEl.textContent = `${progress['random_50'].score}/${progress['random_50'].total} (${progress['random_50'].percent}%)`;
+            } else {
+                randomBestEl.textContent = 'Тапсырылмаған';
+            }
+
+            sections.forEach(sec => {
+                const saved = progress[sec.id];
+                const percent = saved ? saved.percent : 0;
+                
+                let badgeHtml = `<span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">Жаңа</span>`;
+                let progressColor = 'bg-slate-200';
+                
+                if (saved) {
+                    if (percent >= 80) {
+                        badgeHtml = `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">${saved.score}/${saved.total} (${percent}%)</span>`;
+                        progressColor = 'bg-emerald-500';
+                    } else if (percent >= 50) {
+                        badgeHtml = `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">${saved.score}/${saved.total} (${percent}%)</span>`;
+                        progressColor = 'bg-amber-500';
+                    } else {
+                        badgeHtml = `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">${saved.score}/${saved.total} (${percent}%)</span>`;
+                        progressColor = 'bg-rose-500';
+                    }
+                }
+
+                const card = document.createElement('div');
+                card.className = 'group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between';
+                card.onclick = () => startSectionTest(sec.id);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 font-bold text-sm flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                ${sec.number}
+                            </span>
+                            ${badgeHtml}
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">${sec.title}</h4>
+                        <p class="text-sm text-slate-500 mt-1">${sec.rangeText} (${sec.questions.length} сұрақ)</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+                            <span>Ең жоғары нәтиже</span>
+                            <span class="font-semibold text-slate-700">${saved ? percent + '%' : '0%'}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                            <div class="${progressColor} h-full rounded-full transition-all" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Тестті дайындау және бастау
+        function initQuizSession(testId, title, questionObjects) {
+            stopTimer();
+
+            // Әр сұрақтың жауап нұсқаларын кездейсоқ араластыру
+            const preparedQuestions = questionObjects.map(q => {
+                const shuffledOpts = shuffleArray(q.variants).map(optText => ({
+                    text: optText,
+                    isCorrect: optText === q.correctAnswer
+                }));
+
+                return {
+                    originalIndex: q.originalIndex,
+                    question: q.question,
+                    correctAnswer: q.correctAnswer,
+                    options: shuffledOpts,
+                    userSelectedIdx: null
+                };
+            });
+
+            activeTest = {
+                id: testId,
+                title: title,
+                questions: preparedQuestions,
+                currentIndex: 0,
+                startTime: Date.now(),
+                timerInterval: null,
+                elapsedSeconds: 0,
+                isFinished: false
+            };
+
+            // Экрандарды ауыстыру
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+
+            // Жоғарғы панельді баптау
+            document.getElementById('quiz-section-title').textContent = title;
+            document.getElementById('total-quiz-counter').textContent = preparedQuestions.length;
+            document.getElementById('total-q-num').textContent = preparedQuestions.length;
+
+            const modeBadge = document.getElementById('quiz-mode-badge');
+            if (currentMode === 'study') {
+                modeBadge.textContent = 'Оқу режимі';
+                modeBadge.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700';
+                document.getElementById('legend-study-correct').classList.remove('hidden');
+                document.getElementById('legend-study-wrong').classList.remove('hidden');
+                document.getElementById('legend-exam-answered').classList.add('hidden');
+            } else {
+                modeBadge.textContent = 'Емтихан режимі';
+                modeBadge.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700';
+                document.getElementById('legend-study-correct').classList.add('hidden');
+                document.getElementById('legend-study-wrong').classList.add('hidden');
+                document.getElementById('legend-exam-answered').classList.remove('hidden');
+            }
+
+            startTimer();
+            renderQuestion();
+            renderNavGrid();
+            updateProgressUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startSectionTest(sectionId) {
+            const sec = sections.find(s => s.id === sectionId);
+            if (!sec) return;
+            initQuizSession(sec.id, `${sec.title} (${sec.rangeText})`, sec.questions);
+        }
+
+        function startRandomExam() {
+            const shuffledAll = shuffleArray(allQuestions);
+            const random50 = shuffledAll.slice(0, Math.min(50, shuffledAll.length));
+            initQuizSession('random_50', 'Кездейсоқ 50 сұрақ (Сынақ емтихан)', random50);
+        }
+
+        // Таймер функциялары
+        function startTimer() {
+            const timerEl = document.getElementById('quiz-timer');
+            timerEl.textContent = '00:00';
+            activeTest.timerInterval = setInterval(() => {
+                activeTest.elapsedSeconds++;
+                timerEl.textContent = formatTime(activeTest.elapsedSeconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (activeTest.timerInterval) {
+                clearInterval(activeTest.timerInterval);
+                activeTest.timerInterval = null;
+            }
+        }
+
+        function formatTime(totalSec) {
+            const mins = Math.floor(totalSec / 60).toString().padStart(2, '0');
+            const secs = (totalSec % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        // Ағымдағы сұрақты экранға шығару
+        function renderQuestion() {
+            const qObj = activeTest.questions[activeTest.currentIndex];
+            const total = activeTest.questions.length;
+
+            document.getElementById('current-q-num').textContent = activeTest.currentIndex + 1;
+            document.getElementById('q-original-id').textContent = `Базадағы №${qObj.originalIndex}`;
+            
+            // Сұрақтың бірінші әрпін бас әріппен әдемілеп көрсету
+            const formattedQ = qObj.question.charAt(0).toUpperCase() + qObj.question.slice(1);
+            document.getElementById('question-text').textContent = formattedQ;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const isAnswered = qObj.userSelectedIdx !== null;
+
+            qObj.options.forEach((opt, idx) => {
+                const letter = LETTERS[idx] || (idx + 1);
+                const btn = document.createElement('button');
+                
+                // Базалық стильдер
+                let baseClass = 'w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3.5 group ';
+                let letterBadgeClass = 'w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 transition-colors ';
+
+                if (currentMode === 'study' && isAnswered) {
+                    // Оқу режимінде жауап берілген соң түстерді көрсету
+                    btn.disabled = true;
+                    if (opt.isCorrect) {
+                        baseClass += 'border-emerald-500 bg-emerald-50/80 text-emerald-950';
+                        letterBadgeClass += 'bg-emerald-500 text-white';
+                    } else if (idx === qObj.userSelectedIdx && !opt.isCorrect) {
+                        baseClass += 'border-rose-500 bg-rose-50/80 text-rose-950';
+                        letterBadgeClass += 'bg-rose-500 text-white';
+                    } else {
+                        baseClass += 'border-slate-200 bg-slate-50/50 text-slate-400 opacity-75';
+                        letterBadgeClass += 'bg-slate-200 text-slate-500';
+                    }
+                } else if (currentMode === 'exam' && idx === qObj.userSelectedIdx) {
+                    // Емтихан режимінде таңдалған нұсқа (дұрыс/қате екенін жасыру)
+                    baseClass += 'border-indigo-600 bg-indigo-50/70 text-indigo-950 shadow-xs';
+                    letterBadgeClass += 'bg-indigo-600 text-white';
+                } else {
+                    // Таңдалмаған нұсқа
+                    baseClass += 'border-slate-200 hover:border-indigo-400 hover:bg-slate-50 text-slate-800';
+                    letterBadgeClass += 'bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-700';
+                }
+
+                btn.className = baseClass;
+                btn.onclick = () => selectOption(idx);
+
+                // Белгіше (дұрыс/қате иконкасы тек оқу режимінде)
+                let statusIcon = '';
+                if (currentMode === 'study' && isAnswered) {
+                    if (opt.isCorrect) {
+                        statusIcon = `<svg class="w-5 h-5 text-emerald-600 shrink-0 ml-auto mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+                    } else if (idx === qObj.userSelectedIdx) {
+                        statusIcon = `<svg class="w-5 h-5 text-rose-600 shrink-0 ml-auto mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                    }
+                }
+
+                const formattedOpt = opt.text.charAt(0).toUpperCase() + opt.text.slice(1);
+
+                btn.innerHTML = `
+                    <span class="${letterBadgeClass}">${letter}</span>
+                    <span class="text-sm sm:text-base font-medium leading-snug pt-1">${formattedOpt}</span>
+                    ${statusIcon}
+                `;
+                container.appendChild(btn);
+            });
+
+            // Алдыңғы / Келесі батырмаларын реттеу
+            document.getElementById('prev-q-btn').disabled = activeTest.currentIndex === 0;
+            const nextBtn = document.getElementById('next-q-btn');
+            if (activeTest.currentIndex === total - 1) {
+                nextBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+            }
+        }
+
+        // Жауап нұсқасын таңдау
+        function selectOption(optionIdx) {
+            const qObj = activeTest.questions[activeTest.currentIndex];
+            
+            // Оқу режимінде бір рет жауап берілсе өзгертуге болмайды
+            if (currentMode === 'study' && qObj.userSelectedIdx !== null) {
+                return;
+            }
+
+            qObj.userSelectedIdx = optionIdx;
+            renderQuestion();
+            renderNavGrid();
+            updateProgressUI();
+        }
+
+        // Навигация шаршыларын салу (1–50)
+        function renderNavGrid() {
+            const grid = document.getElementById('question-nav-grid');
+            grid.innerHTML = '';
+
+            activeTest.questions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                const isCurrent = idx === activeTest.currentIndex;
+                const isAnswered = q.userSelectedIdx !== null;
+
+                let cls = 'h-9 rounded-lg text-xs font-bold transition-all flex items-center justify-center ';
+
+                if (isCurrent) {
+                    cls += 'bg-indigo-600 text-white ring-2 ring-indigo-300 shadow-xs';
+                } else if (isAnswered) {
+                    if (currentMode === 'study') {
+                        const isCorrect = q.options[q.userSelectedIdx].isCorrect;
+                        if (isCorrect) {
+                            cls += 'bg-emerald-500 text-white hover:bg-emerald-600';
+                        } else {
+                            cls += 'bg-rose-500 text-white hover:bg-rose-600';
+                        }
+                    } else {
+                        cls += 'bg-blue-100 text-blue-800 border border-blue-300 hover:bg-blue-200';
+                    }
+                } else {
+                    cls += 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200';
+                }
+
+                btn.className = cls;
+                btn.textContent = idx + 1;
+                btn.onclick = () => jumpToQuestion(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function jumpToQuestion(index) {
+            activeTest.currentIndex = index;
+            renderQuestion();
+            renderNavGrid();
+        }
+
+        function prevQuestion() {
+            if (activeTest.currentIndex > 0) {
+                activeTest.currentIndex--;
+                renderQuestion();
+                renderNavGrid();
+            }
+        }
+
+        function nextQuestion() {
+            if (activeTest.currentIndex < activeTest.questions.length - 1) {
+                activeTest.currentIndex++;
+                renderQuestion();
+                renderNavGrid();
+            }
+        }
+
+        function updateProgressUI() {
+            const total = activeTest.questions.length;
+            const answeredCount = activeTest.questions.filter(q => q.userSelectedIdx !== null).length;
+            const percent = Math.round((answeredCount / total) * 100);
+
+            document.getElementById('answered-counter').textContent = answeredCount;
+            document.getElementById('quiz-progress-bar').style.width = `${percent}%`;
+        }
+
+        // Тесттен шығуды растау
+        function confirmExitQuiz() {
+            const answeredCount = activeTest.questions.filter(q => q.userSelectedIdx !== null).length;
+            if (answeredCount > 0 && !activeTest.isFinished) {
+                showModal(
+                    'Бөлімдерге оралу',
+                    'Ағымдағы тест аяқталмаған. Шықсаңыз, таңдалған жауаптарыңыз сақталмайды. Шығуды растайсыз ба?',
+                    () => {
+                        stopTimer();
+                        closeModal();
+                        goHome();
+                    }
+                );
+            } else {
+                stopTimer();
+                goHome();
+            }
+        }
+
+        // Тестті аяқтау және нәтижені есептеу
+        function finishQuiz() {
+            const total = activeTest.questions.length;
+            const unansweredCount = activeTest.questions.filter(q => q.userSelectedIdx === null).length;
+
+            if (unansweredCount > 0) {
+                showModal(
+                    'Тестті аяқтау',
+                    `Сізде әлі жауап берілмеген ${unansweredCount} сұрақ бар. Бәрібір тестті аяқтағыңыз келе ме?`,
+                    () => {
+                        closeModal();
+                        processResults();
+                    }
+                );
+            } else {
+                processResults();
+            }
+        }
+
+        function processResults() {
+            stopTimer();
+            activeTest.isFinished = true;
+
+            const total = activeTest.questions.length;
+            let correctCount = 0;
+            const wrongQuestions = [];
+
+            activeTest.questions.forEach((q, idx) => {
+                if (q.userSelectedIdx !== null && q.options[q.userSelectedIdx].isCorrect) {
+                    correctCount++;
+                } else {
+                    wrongQuestions.push({
+                        quizNumber: idx + 1,
+                        ...q
+                    });
+                }
+            });
+
+            const wrongCount = total - correctCount;
+            const percent = Math.round((correctCount / total) * 100);
+
+            // Егер қатемен жұмыс қайта тапсыруы болмаса, прогресті сақтау
+            if (activeTest.id !== 'mistakes_retry') {
+                saveSectionScore(activeTest.id, correctCount, total);
+            }
+
+            // Нәтиже бетін толтыру
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+
+            document.getElementById('result-subtitle').textContent = `${activeTest.title} бойынша нәтиже`;
+            document.getElementById('res-score').textContent = `${correctCount} / ${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+            document.getElementById('res-correct').textContent = correctCount;
+            document.getElementById('res-wrong').textContent = wrongCount;
+            document.getElementById('res-time').textContent = formatTime(activeTest.elapsedSeconds);
+
+            // Нәтиже белгішесі мен тақырыбы
+            const iconWrap = document.getElementById('result-icon-wrapper');
+            const resTitle = document.getElementById('result-title');
+            if (percent >= 80) {
+                iconWrap.className = 'w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center bg-emerald-100 text-emerald-600';
+                resTitle.textContent = 'Өте жақсы нәтиже!';
+            } else if (percent >= 50) {
+                iconWrap.className = 'w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center bg-amber-100 text-amber-600';
+                resTitle.textContent = 'Жақсы талпыныс!';
+            } else {
+                iconWrap.className = 'w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center bg-rose-100 text-rose-600';
+                resTitle.textContent = 'Қосымша дайындық қажет';
+            }
+
+            // Қатемен жұмыс батырмаларын реттеу
+            const retakeMistakesBtn = document.getElementById('retake-mistakes-btn');
+            const toggleListBtn = document.getElementById('toggle-mistakes-list-btn');
+            const reviewContainer = document.getElementById('mistakes-review-container');
+            
+            reviewContainer.classList.add('hidden');
+
+            if (wrongQuestions.length > 0) {
+                retakeMistakesBtn.classList.remove('hidden');
+                toggleListBtn.classList.remove('hidden');
+                document.getElementById('mistakes-count-badge').textContent = wrongQuestions.length;
+                renderMistakesList(wrongQuestions);
+            } else {
+                retakeMistakesBtn.classList.add('hidden');
+                toggleListBtn.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Қате сұрақтар тізімін құрастыру
+        function renderMistakesList(wrongQuestions) {
+            const listEl = document.getElementById('mistakes-list');
+            document.getElementById('review-summary-text').textContent = `Барлығы ${wrongQuestions.length} қате`;
+            listEl.innerHTML = '';
+
+            wrongQuestions.forEach(item => {
+                const userChoiceText = item.userSelectedIdx !== null 
+                    ? item.options[item.userSelectedIdx].text 
+                    : 'Жауап берілмеген';
+
+                const formattedQ = item.question.charAt(0).toUpperCase() + item.question.slice(1);
+                const formattedUserAns = userChoiceText.charAt(0).toUpperCase() + userChoiceText.slice(1);
+                const formattedCorrectAns = item.correctAnswer.charAt(0).toUpperCase() + item.correctAnswer.slice(1);
+
+                const card = document.createElement('div');
+                card.className = 'p-5 rounded-2xl border border-slate-200 bg-slate-50/70';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                        <span class="font-bold text-slate-700">Тесттегі №${item.quizNumber} сұрақ</span>
+                        <span>Базадағы №${item.originalIndex}</span>
+                    </div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${formattedQ}</p>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-2">
+                            <span class="font-bold shrink-0">Сіздің жауабыңыз:</span>
+                            <span>${formattedUserAns}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2">
+                            <span class="font-bold shrink-0">Дұрыс жауап:</span>
+                            <span>${formattedCorrectAns}</span>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function toggleMistakesReview() {
+            const container = document.getElementById('mistakes-review-container');
+            container.classList.toggle('hidden');
+            if (!container.classList.contains('hidden')) {
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Тек қате сұрақтарды қайта тапсыру
+        function startMistakesRetry() {
+            const wrongRawObjects = activeTest.questions
+                .filter(q => q.userSelectedIdx === null || !q.options[q.userSelectedIdx].isCorrect)
+                .map(q => allQuestions.find(orig => orig.originalIndex === q.originalIndex))
+                .filter(Boolean);
+
+            if (wrongRawObjects.length === 0) return;
+
+            initQuizSession(
+                'mistakes_retry',
+                `Қатемен жұмыс (${wrongRawObjects.length} сұрақ)`,
+                wrongRawObjects
+            );
+        }
+
+        // Ағымдағы бөлімді қайта тапсыру
+        function retryCurrentSection() {
+            if (activeTest.id === 'random_50') {
+                startRandomExam();
+            } else if (activeTest.id === 'mistakes_retry') {
+                startMistakesRetry();
+            } else {
+                startSectionTest(activeTest.id);
+            }
+        }
+
+        // Басты бетке оралу
+        function goHome() {
+            stopTimer();
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            renderHome();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Модальді терезе басқаруы
+        function showModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Бет жүктелгенде іске қосу
+        window.onload = function() {
+            parseQuestions();
+            renderHome();
+        };
+    </script>
+</body>
+</html>
+```
